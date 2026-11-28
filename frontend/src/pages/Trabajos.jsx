@@ -7,6 +7,7 @@ const Trabajos = () => {
   const [estilo, setEstilo] = useState('');
   const [artista, setArtista] = useState('');
   const [lightbox, setLightbox] = useState(null);
+  const [failed, setFailed] = useState({});
 
   const { data: styles = [] } = useGetPortfolioStylesQuery();
   const { data: artists = [] } = useGetArtistsQuery();
@@ -88,14 +89,21 @@ const Trabajos = () => {
               key={item._id}
               type="button"
               onClick={() => setLightbox(item)}
-              className="portfolio-hover break-inside-avoid w-full block overflow-hidden bg-surface text-left"
+              className="portfolio-hover break-inside-avoid w-full block overflow-hidden rounded-lg border border-surface-border bg-surface text-left"
             >
-              <img
-                src={item.imagen?.url}
-                alt={item.titulo || 'Trabajo'}
-                className="w-full object-cover"
-                loading="lazy"
-              />
+              {failed[item._id] || !item.imagen?.url ? (
+                <div className="aspect-[3/4] flex items-end p-3">
+                  <p className="text-sm text-ink">{item.titulo || 'Trabajo'}</p>
+                </div>
+              ) : (
+                <img
+                  src={item.imagen.url}
+                  alt={item.titulo || 'Trabajo'}
+                  className="w-full object-cover"
+                  loading="lazy"
+                  onError={() => setFailed((f) => ({ ...f, [item._id]: true }))}
+                />
+              )}
             </button>
           ))}
         </div>

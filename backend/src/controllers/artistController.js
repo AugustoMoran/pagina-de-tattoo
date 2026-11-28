@@ -1,5 +1,6 @@
 const Artist = require('../models/Artist');
 const Appointment = require('../models/Appointment');
+const PortfolioItem = require('../models/PortfolioItem');
 
 const getArtists = async (req, res, next) => {
   try {
@@ -45,13 +46,23 @@ const updateArtist = async (req, res, next) => {
 
 const deleteArtist = async (req, res, next) => {
   try {
-    const artist = await Artist.findByIdAndUpdate(
-      req.params.id,
-      { isActive: false },
-      { new: true }
-    );
+    const artist = await Artist.findById(req.params.id);
     if (!artist) return res.status(404).json({ message: 'Artista no encontrado.' });
-    res.json({ message: 'Artista desactivado.', artist });
+
+    const activeCount = await Appointment.countDocuments({
+      artista: artist._id,
+      estado: { $in: ['solicitado', 'confirmado'] },
+    });
+    if (activeCount > 0) {
+      const label = activeCount === 1 ? 'turno activo' : 'turnos activos';
+      return res.status(409).json({
+        message: `No se puede eliminar: tiene ${activeCount} ${label}. Cancelalos en Solicitudes primero.`,
+      });
+    }
+
+    await PortfolioItem.updateMany({ artista: artist._id }, { $set: { artista: null } });
+    await Artist.findByIdAndDelete(artist._id);
+    res.json({ message: 'Artista eliminado.' });
   } catch (error) {
     next(error);
   }

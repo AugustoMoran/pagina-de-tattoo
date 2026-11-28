@@ -165,7 +165,7 @@ const Products = () => {
                     key={opt.value}
                     onClick={() => updateFilter('sort', opt.value)}
                     className={`w-full text-left px-3 py-2 rounded-xl text-sm transition-colors ${
-                      sort === opt.value ? 'bg-primary-400 text-ink font-semibold' : 'hover:bg-pearl text-gray-600'
+                      sort === opt.value ? 'bg-primary-400 text-white font-semibold' : 'hover:bg-white/5 text-ink-soft'
                     }`}
                   >
                     {opt.label}
@@ -181,7 +181,7 @@ const Products = () => {
                   <button
                     onClick={() => updateFilter('categoria', '')}
                     className={`w-full text-left px-3 py-2 rounded-xl text-sm transition-colors ${
-                      !categoria ? 'bg-primary-400 text-ink font-semibold' : 'hover:bg-pearl text-gray-600'
+                      !categoria ? 'bg-primary-400 text-white font-semibold' : 'hover:bg-white/5 text-ink-soft'
                     }`}
                   >
                     Todas
@@ -191,7 +191,7 @@ const Products = () => {
                       key={cat._id}
                       onClick={() => updateFilter('categoria', cat._id)}
                       className={`w-full text-left px-3 py-2 rounded-xl text-sm transition-colors ${
-                        categoria === cat._id ? 'bg-primary-400 text-ink font-semibold' : 'hover:bg-pearl text-gray-600'
+                        categoria === cat._id ? 'bg-primary-400 text-white font-semibold' : 'hover:bg-white/5 text-ink-soft'
                       }`}
                     >
                       {cat.nombre}
@@ -206,7 +206,7 @@ const Products = () => {
                 onClick={() => {
                   setSearchParams({});
                 }}
-                className="w-full flex items-center gap-2 text-red-500 text-sm hover:text-red-700"
+                className="w-full flex items-center gap-2 text-red-400 text-sm hover:text-red-300"
               >
                 <HiX size={14} /> Limpiar filtros
               </button>
@@ -216,7 +216,7 @@ const Products = () => {
 
         <div className="flex-1 min-w-0">
           {allProducts.length === 0 && !isFetching ? (
-            <div className="text-center py-20 text-gray-400">
+            <div className="text-center py-20 text-ink-soft">
               <p className="font-display text-lg text-ink mb-2">No hay productos</p>
               <p className="text-sm">Intentá con otros filtros</p>
             </div>

@@ -34,7 +34,7 @@ const Checkout = () => {
   if (items.length === 0) {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center">
-        <p className="text-gray-500 mb-4">Tu carrito está vacío.</p>
+        <p className="text-ink-soft mb-4">Tu carrito está vacío.</p>
         <button onClick={() => navigate('/productos')} className="btn-primary">Ver productos</button>
       </div>
     );
@@ -228,7 +228,7 @@ const Checkout = () => {
             </button>
 
             {!user && (
-              <p className="text-xs text-center text-gray-400 mt-3">
+              <p className="text-xs text-center text-ink-soft mt-3">
                 ¿Tenés cuenta?{' '}
                 <a href="/login" className="text-primary-400 font-semibold hover:underline">Iniciá sesión</a> para guardar tu historial
               </p>

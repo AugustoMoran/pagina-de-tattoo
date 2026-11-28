@@ -61,7 +61,7 @@ const AppointmentsAdmin = () => {
                 <th className="px-4 py-3 font-medium">Cliente</th>
                 <th className="px-4 py-3 font-medium">Artista</th>
                 <th className="px-4 py-3 font-medium">Fecha</th>
-                <th className="px-4 py-3 font-medium">Seña</th>
+                <th className="px-4 py-3 font-medium">Total</th>
                 <th className="px-4 py-3 font-medium">Pago</th>
                 <th className="px-4 py-3 font-medium">Estado</th>
                 <th className="px-4 py-3 font-medium">Acciones</th>
@@ -79,7 +79,14 @@ const AppointmentsAdmin = () => {
                   <td className="px-4 py-3 whitespace-nowrap">
                     {new Date(a.fechaHora).toLocaleString('es-AR')}
                   </td>
-                  <td className="px-4 py-3">{formatCurrency(a.montoSenia)}</td>
+                  <td className="px-4 py-3">
+                    <p>{formatCurrency(a.total ?? a.montoSenia)}</p>
+                    {a.items?.length > 0 && (
+                      <p className="text-xs text-ink-soft max-w-[180px]">
+                        Seña {formatCurrency(a.montoSenia)} · {a.items.map((i) => `${i.nombre} x${i.cantidad}`).join(', ')}
+                      </p>
+                    )}
+                  </td>
                   <td className="px-4 py-3">
                     <span className="text-xs">{a.metodoPago}</span>
                     <br />

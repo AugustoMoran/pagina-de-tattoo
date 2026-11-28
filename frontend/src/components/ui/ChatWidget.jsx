@@ -321,7 +321,7 @@ export default function ChatWidget() {
             {loading && <TypingIndicator />}
 
             {error && (
-              <p className="text-xs text-red-500 text-center py-1 px-3 bg-red-50 rounded-lg">
+              <p className="text-xs text-red-300 text-center py-1 px-3 bg-red-500/15 rounded-lg">
                 {error}
               </p>
             )}

@@ -77,7 +77,7 @@ const SettingsAdmin = () => {
             onChange={(e) => setForm({ ...form, mensajeTurnoWhatsApp: e.target.value })}
           />
           <p className="text-xs text-ink-soft mt-1">
-            Variables: {'{{codigo}} {{artista}} {{fecha}} {{senia}} {{nombre}} {{telefono}}'}
+            Variables: {'{{codigo}} {{artista}} {{fecha}} {{senia}} {{insumos}} {{total}} {{nombre}} {{telefono}}'}
           </p>
         </div>
         <button type="submit" className="btn-primary" disabled={isLoading}>

@@ -182,7 +182,7 @@ const BannersAdmin = () => {
           </div>
           <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Toggle: Mostrar campos de texto */}
-            <div className="md:col-span-2 flex items-center gap-2 bg-gray-50 p-3 rounded">
+            <div className="md:col-span-2 flex items-center gap-2 bg-white/5 border border-surface-border p-3 rounded-lg">
               <input
                 type="checkbox"
                 id="mostrarTexto"
@@ -234,7 +234,7 @@ const BannersAdmin = () => {
                   <img src={form.imagen} alt="preview" className="h-14 w-24 object-cover rounded" />
                 )}
               </div>
-              <p className="text-xs text-gray-500 mt-2">O pegá una URL directamente:</p>
+              <p className="text-xs text-ink-soft mt-2">O pegá una URL directamente:</p>
               <input
                 type="url"
                 value={form.imagen}
@@ -242,7 +242,7 @@ const BannersAdmin = () => {
                 placeholder="https://..."
                 className="input-field mt-1"
               />
-              <p className="text-xs text-blue-600 bg-blue-50 p-2 rounded mt-2">💡 Recomendado: <strong>1600×900px</strong> o <strong>1920×1080px</strong> (16:9). Se adaptará automáticamente a toda la pantalla.</p>
+              <p className="text-xs text-primary-300 bg-primary-400/10 border border-primary-400/20 p-2 rounded mt-2">Recomendado: <strong>1600×900px</strong> o <strong>1920×1080px</strong> (16:9). Se adapta a toda la pantalla.</p>
             </div>
 
             {/* Video (opcional) */}
@@ -267,7 +267,7 @@ const BannersAdmin = () => {
                   </div>
                 )}
               </div>
-              <p className="text-xs text-gray-500 mt-1">O pegá una URL directamente:</p>
+              <p className="text-xs text-ink-soft mt-1">O pegá una URL directamente:</p>
               <input
                 type="url"
                 value={form.video}
@@ -372,9 +372,9 @@ const BannersAdmin = () => {
 
       {/* Lista */}
       {isLoading ? (
-        <p className="text-gray-500">Cargando...</p>
+        <p className="text-ink-soft">Cargando...</p>
       ) : banners.length === 0 ? (
-        <div className="card p-10 text-center text-gray-400">
+        <div className="card p-10 text-center text-ink-soft">
           <HiOutlinePhotograph size={40} className="mx-auto mb-3 opacity-40" />
           <p>No hay banners. Creá el primero.</p>
         </div>
@@ -391,17 +391,17 @@ const BannersAdmin = () => {
               ) : b.video ? (
                 <video
                   src={b.video}
-                  className="w-28 h-16 object-cover rounded flex-shrink-0 bg-gray-800"
+                  className="w-28 h-16 object-cover rounded flex-shrink-0 bg-pearl"
                 />
               ) : (
-                <div className="w-28 h-16 bg-gray-300 rounded flex-shrink-0 flex items-center justify-center">
-                  <HiOutlinePhotograph size={24} className="text-gray-500" />
+                <div className="w-28 h-16 bg-white/5 border border-surface-border rounded flex-shrink-0 flex items-center justify-center">
+                  <HiOutlinePhotograph size={24} className="text-ink-soft" />
                 </div>
               )}
               <div className="flex-1 min-w-0">
                 <p className="font-semibold truncate">{b.titulo}</p>
-                <p className="text-sm text-gray-500 truncate">{b.subtitulo}</p>
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-sm text-ink-soft truncate">{b.subtitulo}</p>
+                <p className="text-xs text-ink-soft/70 mt-1">
                   Orden: {b.orden} · Link: {b.ctaLink}
                 </p>
               </div>
@@ -410,21 +410,21 @@ const BannersAdmin = () => {
                   onClick={() => handleToggle(b)}
                   className={`text-xs px-3 py-1 rounded-full font-medium ${
                     b.activo
-                      ? 'bg-green-100 text-green-700'
-                      : 'bg-gray-100 text-gray-500'
+                      ? 'bg-[#25D366]/15 text-[#3DDC78]'
+                      : 'bg-white/5 text-ink-soft'
                   }`}
                 >
                   {b.activo ? 'Activo' : 'Inactivo'}
                 </button>
                 <button
                   onClick={() => handleEdit(b)}
-                  className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
+                  className="p-2 text-ink-soft hover:bg-white/5 hover:text-ink rounded-lg"
                 >
                   <HiOutlinePencil size={16} />
                 </button>
                 <button
                   onClick={() => handleDelete(b._id)}
-                  className="p-2 text-red-500 hover:bg-red-50 rounded-lg"
+                  className="p-2 text-red-400 hover:bg-red-500/15 rounded-lg"
                 >
                   <HiOutlineTrash size={16} />
                 </button>

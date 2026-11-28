@@ -8,7 +8,7 @@ const NotFound = () => (
     <p className="font-display text-8xl font-extrabold text-ink mb-2">404</p>
     <div className="w-16 h-1 bg-primary-400 rounded-full mb-6" />
     <p className="font-display text-2xl font-bold text-ink mb-2">Página no encontrada</p>
-    <p className="text-gray-500 mb-8">La página que buscás no existe o fue movida.</p>
+    <p className="text-ink-soft mb-8">La página que buscás no existe o fue movida.</p>
     <Link to="/" className="btn-primary">Volver al inicio</Link>
   </div>
 );

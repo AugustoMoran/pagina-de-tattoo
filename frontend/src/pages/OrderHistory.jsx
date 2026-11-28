@@ -4,17 +4,17 @@ import { formatCurrency } from '../utils/formatCurrency';
 import { Link } from 'react-router-dom';
 
 const STATUS_LABELS = {
-  pendiente: { label: 'Pendiente', color: 'bg-yellow-100 text-yellow-700' },
-  preparando: { label: 'Preparando', color: 'bg-blue-100 text-blue-700' },
-  enviado: { label: 'Enviado', color: 'bg-purple-100 text-purple-700' },
-  entregado: { label: 'Entregado', color: 'bg-green-100 text-green-700' },
-  cancelado: { label: 'Cancelado', color: 'bg-red-100 text-red-600' },
+  pendiente: { label: 'Pendiente', color: 'bg-yellow-500/15 text-yellow-300' },
+  preparando: { label: 'Preparando', color: 'bg-primary-400/15 text-primary-300' },
+  enviado: { label: 'Enviado', color: 'bg-white/10 text-ink' },
+  entregado: { label: 'Entregado', color: 'bg-[#25D366]/15 text-[#3DDC78]' },
+  cancelado: { label: 'Cancelado', color: 'bg-red-500/15 text-red-300' },
 };
 
 const PAY_LABELS = {
-  pendiente: { label: 'Pendiente', color: 'bg-yellow-100 text-yellow-700' },
-  aprobado: { label: 'Aprobado', color: 'bg-green-100 text-green-700' },
-  rechazado: { label: 'Rechazado', color: 'bg-red-100 text-red-600' },
+  pendiente: { label: 'Pendiente', color: 'bg-yellow-500/15 text-yellow-300' },
+  aprobado: { label: 'Aprobado', color: 'bg-[#25D366]/15 text-[#3DDC78]' },
+  rechazado: { label: 'Rechazado', color: 'bg-red-500/15 text-red-300' },
 };
 
 const OrderHistory = () => {
@@ -42,9 +42,9 @@ const OrderHistory = () => {
       <h1 className="section-title mb-8">Mis pedidos</h1>
 
       {orders.length === 0 ? (
-        <div className="text-center text-gray-400 py-16">
+        <div className="text-center text-ink-soft py-16">
           <p className="mb-4">No tenés pedidos aún.</p>
-          <Link to="/productos" className="btn-primary">Ver productos</Link>
+          <Link to="/insumos" className="btn-primary">Ver insumos</Link>
         </div>
       ) : (
         <div className="space-y-4">
@@ -57,7 +57,7 @@ const OrderHistory = () => {
                 <div className="flex items-start justify-between mb-3">
                   <div>
                     <p className="font-mono font-bold text-ink">{order.codigo}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="text-xs text-ink-soft mt-0.5">
                       {new Date(order.createdAt).toLocaleDateString('es-AR', { dateStyle: 'long' })}
                     </p>
                   </div>
@@ -69,10 +69,10 @@ const OrderHistory = () => {
                 <div className="flex flex-wrap gap-2 mb-3">
                   <span className={`badge text-xs ${envio.color}`}>{envio.label}</span>
                   <span className={`badge text-xs ${pago.color}`}>Pago: {pago.label}</span>
-                  <span className="badge bg-gray-100 text-gray-600 text-xs capitalize">{order.metodoPago}</span>
+                  <span className="badge bg-white/5 text-ink-soft text-xs capitalize">{order.metodoPago}</span>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-gray-500">
+                <div className="flex items-center gap-2 text-xs text-ink-soft">
                   {order.items?.slice(0, 3).map((item) => (
                     <span key={item._id} className="truncate max-w-[120px]">{item.nombre}</span>
                   ))}

@@ -13,8 +13,23 @@ const appointmentSchema = new mongoose.Schema(
     telefonoCliente: { type: String, required: true, trim: true },
     notas: { type: String, default: '' },
 
-    // Deposit (seña)
+    // Deposit (seña) plus optional supplies suggested at booking
     montoSenia: { type: Number, required: true, min: 0 },
+    items: [
+      {
+        producto: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+        nombre: { type: String, required: true },
+        precio: { type: Number, required: true, min: 0 },
+        cantidad: { type: Number, required: true, min: 1 },
+        talla: { type: String, default: '' },
+        medida: { type: String, default: '' },
+        color: { type: String, default: '' },
+        imagen: { type: String, default: '' },
+      },
+    ],
+    totalInsumos: { type: Number, default: 0, min: 0 },
+    total: { type: Number, default: 0, min: 0 },
+    stockDeducido: { type: Boolean, default: false },
     metodoPago: { type: String, enum: ['mercadopago', 'whatsapp'], required: true },
     estadoPago: {
       type: String,

@@ -62,6 +62,9 @@ export const studioApi = baseApi.injectEndpoints({
       invalidatesTags: ['Settings'],
     }),
 
+    getAppointmentByCode: builder.query({
+      query: (codigo) => `/appointments/track/${codigo}`,
+    }),
     createAppointment: builder.mutation({
       query: (body) => ({ url: '/appointments', method: 'POST', body }),
       invalidatesTags: ['Appointments'],
@@ -104,6 +107,7 @@ export const {
   useDeleteArtistMutation,
   useGetSettingsQuery,
   useUpdateSettingsMutation,
+  useGetAppointmentByCodeQuery,
   useCreateAppointmentMutation,
   useGetMyAppointmentsQuery,
   useGetAllAppointmentsQuery,

@@ -97,21 +97,44 @@ const createSeniaPreference = async (appointment) => {
     const preference = new Preference(client);
     const isLocalhost = process.env.FRONTEND_URL?.includes('localhost');
 
+    const items = [];
+    if (Number(appointment.montoSenia) > 0) {
+      items.push({
+        id: appointment._id.toString(),
+        title: `Seña turno ${appointment.codigo} — MDFK Tattoo`,
+        quantity: 1,
+        unit_price: Number(appointment.montoSenia),
+        currency_id: 'ARS',
+      });
+    }
+    for (const item of appointment.items || []) {
+      const price = Number(item.precio);
+      if (!price || price <= 0) continue;
+      let title = item.nombre;
+      if (item.talla) title += ` (${item.talla})`;
+      if (item.medida) title += ` ${item.medida}`;
+      if (item.color) title += ` ${item.color}`;
+      items.push({
+        id: String(item.producto || item.nombre),
+        title,
+        quantity: Number(item.cantidad) || 1,
+        unit_price: price,
+        currency_id: 'ARS',
+        picture_url: item.imagen || undefined,
+      });
+    }
+
+    if (!items.length) {
+      throw new Error('El turno no tiene un monto para cobrar.');
+    }
+
     const body = {
-      items: [
-        {
-          id: appointment._id.toString(),
-          title: `Seña turno ${appointment.codigo} — MDFK Tattoo`,
-          quantity: 1,
-          unit_price: Number(appointment.montoSenia),
-          currency_id: 'ARS',
-        },
-      ],
+      items,
       external_reference: `appointment:${appointment._id.toString()}`,
       back_urls: {
-        success: `${process.env.FRONTEND_URL}/turnos/confirmacion?status=success&id=${appointment._id}`,
-        failure: `${process.env.FRONTEND_URL}/turnos/confirmacion?status=failure&id=${appointment._id}`,
-        pending: `${process.env.FRONTEND_URL}/turnos/confirmacion?status=pending&id=${appointment._id}`,
+        success: `${process.env.FRONTEND_URL}/turnos/confirmacion?status=success&id=${appointment._id}&codigo=${appointment.codigo}`,
+        failure: `${process.env.FRONTEND_URL}/turnos/confirmacion?status=failure&id=${appointment._id}&codigo=${appointment.codigo}`,
+        pending: `${process.env.FRONTEND_URL}/turnos/confirmacion?status=pending&id=${appointment._id}&codigo=${appointment.codigo}`,
       },
     };
 

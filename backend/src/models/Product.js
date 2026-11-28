@@ -53,6 +53,7 @@ const productSchema = new mongoose.Schema(
     },
     colores: [colorSchema],
 
+    sugerirEnTurno: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
     deletedAt: { type: Date, default: null },
     vendidos: { type: Number, default: 0 },

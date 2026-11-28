@@ -112,7 +112,7 @@ const CouponsAdmin = () => {
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b text-left text-gray-500">
+            <tr className="border-b border-surface-border text-left text-ink-soft">
               <th className="px-4 py-3 font-medium">Código</th>
               <th className="px-4 py-3 font-medium">Descuento</th>
               <th className="px-4 py-3 font-medium">Mín.</th>
@@ -123,24 +123,24 @@ const CouponsAdmin = () => {
           </thead>
           <tbody>
             {isLoading ? (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-400">Cargando...</td></tr>
+              <tr><td colSpan={6} className="px-4 py-8 text-center text-ink-soft">Cargando...</td></tr>
             ) : coupons.map((c) => (
-              <tr key={c._id} className="border-b last:border-0 hover:bg-gray-50">
-                <td className="px-4 py-3 font-mono font-bold">{c.codigo}</td>
+              <tr key={c._id} className="border-b border-surface-border/60 last:border-0 hover:bg-white/5">
+                <td className="px-4 py-3 font-mono font-bold text-primary-400">{c.codigo}</td>
                 <td className="px-4 py-3">{c.tipo === 'porcentaje' ? `${c.valor}%` : formatCurrency(c.valor)}</td>
                 <td className="px-4 py-3">{c.minimoCompra ? formatCurrency(c.minimoCompra) : '—'}</td>
-                <td className="px-4 py-3 text-gray-500">{c.usosActuales} / {c.maxUsos || '∞'}</td>
+                <td className="px-4 py-3 text-ink-soft">{c.usosActuales} / {c.maxUsos || '∞'}</td>
                 <td className="px-4 py-3">
-                  <span className={`badge text-xs ${c.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                  <span className={`badge text-xs ${c.isActive ? 'bg-[#25D366]/15 text-[#3DDC78]' : 'bg-white/5 text-ink-soft'}`}>
                     {c.isActive ? 'Activo' : 'Inactivo'}
                   </span>
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex gap-2">
-                    <button onClick={() => handleEdit(c)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500">
+                    <button onClick={() => handleEdit(c)} className="p-1.5 rounded-lg hover:bg-white/5 text-ink-soft">
                       <HiOutlinePencil size={14} />
                     </button>
-                    <button onClick={() => handleDelete(c._id)} className="p-1.5 rounded-lg hover:bg-red-50 text-red-400">
+                    <button onClick={() => handleDelete(c._id)} className="p-1.5 rounded-lg hover:bg-red-500/15 text-red-400">
                       <HiOutlineTrash size={14} />
                     </button>
                   </div>

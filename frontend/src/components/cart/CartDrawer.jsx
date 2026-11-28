@@ -106,9 +106,9 @@ const CartDrawer = () => {
         </div>
 
         {items.length > 0 && (
-          <div className="px-5 py-4 border-t border-pearl-dark space-y-3 bg-pearl/40">
+          <div className="px-5 py-4 border-t border-surface-border space-y-3 bg-pearl/40">
             <div className="flex justify-between items-center">
-              <span className="font-medium text-gray-600">Total</span>
+              <span className="font-medium text-ink">Total</span>
               <span className="font-display font-bold text-xl">{formatCurrency(total)}</span>
             </div>
             <Link
@@ -120,7 +120,7 @@ const CartDrawer = () => {
             </Link>
             <button
               onClick={() => clearCart()}
-              className="w-full py-2 text-red-600 hover:text-red-700 font-medium text-sm"
+              className="w-full py-2 text-red-400 hover:text-red-300 font-medium text-sm"
             >
               Vaciar carrito
             </button>

@@ -3,6 +3,7 @@ const Order = require('../models/Order');
 const Product = require('../models/Product');
 const Cart = require('../models/Cart');
 const Appointment = require('../models/Appointment');
+const { deductAppointmentStock } = require('../services/appointmentStock');
 const { sendOrderConfirmationToUser, sendOrderNotificationToAdmin } = require('../utils/sendNotifications');
 
 const handleAppointmentPayment = async (paymentId, paymentData, status) => {
@@ -18,6 +19,7 @@ const handleAppointmentPayment = async (paymentId, paymentData, status) => {
   if (status === 'approved') {
     // Still awaiting admin confirmation of the turno itself
     appointment.estado = 'solicitado';
+    await deductAppointmentStock(appointment);
   }
   await appointment.save();
   console.log(`💾 Turno ${appointment.codigo} pago → ${appointment.estadoPago}`);

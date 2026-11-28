@@ -44,6 +44,7 @@ const EMPTY = {
   tallas: { habilitadas: [], rango: '' },
   medidas: { habilitadas: [], unidad: 'mm', etiqueta: 'Medida' },
   colores: [],
+  sugerirEnTurno: false,
 };
 
 const inferAtributos = (p) => {
@@ -72,6 +73,7 @@ const normalizeForm = (formData) => ({
   atributos: formData.atributos || { usaTallas: false, usaColores: false, usaMedidas: false },
   tallas: formData.tallas || { habilitadas: [], rango: '' },
   medidas: formData.medidas || { habilitadas: [], unidad: 'mm', etiqueta: 'Medida' },
+  sugerirEnTurno: !!formData.sugerirEnTurno,
   colores: (formData.colores || []).map((c) => ({
     ...c,
     imagen: c.imagen || { url: '', publicId: '' },
@@ -391,6 +393,7 @@ const ProductsAdmin = () => {
           ? form.medidas
           : { habilitadas: [], unidad: form.medidas.unidad || 'mm', etiqueta: form.medidas.etiqueta || 'Medida' },
         colores: usaColores ? form.colores : [],
+        sugerirEnTurno: !!form.sugerirEnTurno,
       };
 
       let productId = editing;
@@ -444,6 +447,7 @@ const ProductsAdmin = () => {
         tallas: p.tallas || { habilitadas: [], rango: '' },
         medidas: p.medidas || { habilitadas: [], unidad: 'mm', etiqueta: 'Medida' },
         colores: p.colores || [],
+        sugerirEnTurno: !!p.sugerirEnTurno,
       })
     );
     setEditing(p._id);
@@ -658,6 +662,22 @@ const ProductsAdmin = () => {
                 required
                 placeholder="0"
               />
+            </div>
+            <div className="md:col-span-2">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={!!form.sugerirEnTurno}
+                  onChange={(e) => setForm({ ...form, sugerirEnTurno: e.target.checked })}
+                  className="mt-1"
+                />
+                <span>
+                  <span className="text-sm font-medium text-ink">Sugerir al reservar turno</span>
+                  <span className="block text-xs text-ink-soft">
+                    Se ofrece al pedir un turno y, si el cliente lo suma, se cobra junto con la seña.
+                  </span>
+                </span>
+              </label>
             </div>
             <div>
               <label className="block text-sm font-medium text-ink mb-1">Categoría</label>
@@ -1204,7 +1224,12 @@ const ProductsAdmin = () => {
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-medium text-ink max-w-[200px] truncate">{p.nombre}</td>
+                    <td className="px-4 py-3 font-medium text-ink max-w-[200px]">
+                      <p className="truncate">{p.nombre}</p>
+                      {p.sugerirEnTurno && (
+                        <p className="text-[11px] text-primary-300">Sugerido en turnos</p>
+                      )}
+                    </td>
                     <td className="px-4 py-3">
                       {chips.length ? (
                         <div className="flex flex-wrap gap-1">

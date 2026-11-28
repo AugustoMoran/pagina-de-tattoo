@@ -28,12 +28,12 @@ const DeliveryAdmin = () => {
       <div className="max-w-lg">
         <div className="card p-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
-              <HiOutlineTruck size={20} className="text-purple-600" />
+            <div className="w-10 h-10 bg-primary-400/15 rounded-xl flex items-center justify-center">
+              <HiOutlineTruck size={20} className="text-primary-300" />
             </div>
             <div>
               <h2 className="font-semibold">Despachar pedido</h2>
-              <p className="text-sm text-gray-500">Ingresá el código del pedido para marcarlo como enviado</p>
+              <p className="text-sm text-ink-soft">Ingresá el código del pedido para marcarlo como enviado</p>
             </div>
           </div>
 

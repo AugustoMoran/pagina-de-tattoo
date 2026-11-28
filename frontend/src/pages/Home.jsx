@@ -97,6 +97,7 @@ const Home = () => {
                   alt={item.titulo || 'Trabajo MDFK'}
                   className="w-full h-full object-cover"
                   loading="lazy"
+                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
                   <div>

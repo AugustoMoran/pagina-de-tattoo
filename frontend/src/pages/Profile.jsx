@@ -61,7 +61,7 @@ const Profile = () => {
       <h1 className="section-title mb-8">Mi perfil</h1>
 
       <div className="card p-6 sm:p-8">
-        <div className="flex items-center gap-4 mb-6 pb-6 border-b border-pearl-dark">
+        <div className="flex items-center gap-4 mb-6 pb-6 border-b border-surface-border">
           <div className="w-14 h-14 bg-primary-400 rounded-full flex items-center justify-center">
             <span className="text-ink font-display font-bold text-xl">
               {user.nombre?.[0]?.toUpperCase()}
@@ -69,9 +69,9 @@ const Profile = () => {
           </div>
           <div>
             <p className="font-display font-bold">{user.nombre} {user.apellido}</p>
-            <p className="text-sm text-gray-500">{user.email}</p>
+            <p className="text-sm text-ink-soft">{user.email}</p>
             {user.role === 'admin' && (
-              <span className="badge bg-ink text-primary-400 text-xs mt-1">Administrador</span>
+              <span className="badge bg-primary-400/15 text-primary-300 text-xs mt-1">Administrador</span>
             )}
           </div>
         </div>
@@ -91,7 +91,7 @@ const Profile = () => {
             <label className="block text-sm font-medium mb-1">Teléfono</label>
             <input type="tel" value={form.telefono} onChange={(e) => setForm({ ...form, telefono: e.target.value })} className="input-field" />
           </div>
-          <h3 className="font-medium text-sm text-gray-600 pt-2">Dirección</h3>
+          <h3 className="font-medium text-sm text-ink-soft pt-2">Dirección</h3>
           <div>
             <label className="block text-sm font-medium mb-1">Calle y número</label>
             <input type="text" value={form.direccion} onChange={(e) => setForm({ ...form, direccion: e.target.value })} className="input-field" />

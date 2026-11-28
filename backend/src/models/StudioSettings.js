@@ -7,7 +7,7 @@ const studioSettingsSchema = new mongoose.Schema(
     mensajeTurnoWhatsApp: {
       type: String,
       default:
-        'Hola! Solicité un turno en MDFK Tattoo.\nCódigo: {{codigo}}\nArtista: {{artista}}\nFecha: {{fecha}}\nSeña: ${{senia}}\nNombre: {{nombre}}\nTel: {{telefono}}',
+        'Hola, quiero reservar un turno en MDFK Tattoo.\nCódigo: {{codigo}}\nArtista: {{artista}}\nFecha: {{fecha}}\nSeña: ${{senia}}\n{{insumos}}\nTotal: ${{total}}\nNombre: {{nombre}}\nTel: {{telefono}}\n\nQuedo atento para coordinar los detalles del turno con el estudio.',
     },
     whatsappNumero: { type: String, default: '5491137764237' },
     instagram: { type: String, default: 'https://instagram.com/mdfk.tattoo' },

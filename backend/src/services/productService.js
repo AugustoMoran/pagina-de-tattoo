@@ -2,7 +2,7 @@ const Product = require('../models/Product');
 const Category = require('../models/Category');
 const { cloudinary } = require('../config/cloudinary');
 
-const getProducts = async ({ page = 1, limit = 12, categoria, search, sort, sinStock }) => {
+const getProducts = async ({ page = 1, limit = 12, categoria, search, sort, sinStock, sugerirEnTurno }) => {
 
   // --- Validación y limpieza de parámetros ---
   let cleanPage = parseInt(page) || 1;
@@ -21,7 +21,11 @@ const getProducts = async ({ page = 1, limit = 12, categoria, search, sort, sinS
   if (cleanSearch.length >= 2) {
     query.$text = { $search: cleanSearch };
   }
-  if (cleanSinStock) {
+  const onlySuggested = sugerirEnTurno === 'true' || sugerirEnTurno === true;
+  if (onlySuggested) {
+    query.sugerirEnTurno = true;
+    query.stock = { $gt: 0 };
+  } else if (cleanSinStock) {
     query.stock = { $lte: 0 };
   } else if (cleanCategoria && cleanCategoria !== '' && cleanCategoria !== 'todas' && cleanCategoria !== 'null' && cleanCategoria !== 'undefined') {
     // Si se filtra por categoría específica, mostrar solo productos con stock > 0
@@ -79,6 +83,9 @@ const sanitizeProductData = (data) => {
   if (!clean.categoria) delete clean.categoria;
   if (!clean.descripcion) clean.descripcion = '';
   if (!clean.precioOferta) clean.precioOferta = null;
+  if (clean.sugerirEnTurno !== undefined) {
+    clean.sugerirEnTurno = clean.sugerirEnTurno === true || clean.sugerirEnTurno === 'true';
+  }
 
   const attrs = clean.atributos || {};
   if (!attrs.usaTallas) {

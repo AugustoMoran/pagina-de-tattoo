@@ -32,9 +32,9 @@ const Favorites = () => {
       <h1 className="section-title mb-8">Mis favoritos</h1>
 
       {favorites.length === 0 ? (
-        <div className="text-center text-gray-400 py-16">
+        <div className="text-center text-ink-soft py-16">
           <p className="mb-4">No tenés productos favoritos aún.</p>
-          <Link to="/productos" className="btn-primary">Explorar productos</Link>
+          <Link to="/insumos" className="btn-primary">Explorar insumos</Link>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">

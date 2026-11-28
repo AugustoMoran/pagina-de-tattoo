@@ -157,12 +157,16 @@ const ArtistsAdmin = () => {
               </button>
               <button
                 onClick={async () => {
-                  if (!confirm('¿Desactivar artista?')) return;
-                  await deleteArtist(a._id);
-                  toast.success('Desactivado');
+                  if (!confirm(`¿Eliminar a ${a.nombre}? Esta acción no se puede deshacer.`)) return;
+                  try {
+                    await deleteArtist(a._id).unwrap();
+                    toast.success('Artista eliminado');
+                  } catch (err) {
+                    toast.error(err?.data?.message || 'No se pudo eliminar');
+                  }
                 }}
                 className="icon-btn text-red-400"
-                aria-label="Desactivar"
+                aria-label="Eliminar"
               >
                 <HiOutlineTrash size={18} />
               </button>

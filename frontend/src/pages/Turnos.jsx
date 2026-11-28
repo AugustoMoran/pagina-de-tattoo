@@ -6,6 +6,7 @@ import {
   useGetSettingsQuery,
   useCreateAppointmentMutation,
 } from '../services/studioApi';
+import { useGetProductsQuery } from '../services/productsApi';
 import useAuth from '../hooks/useAuth';
 import SEO from '../components/common/SEO';
 import { formatCurrency } from '../utils/formatCurrency';
@@ -17,10 +18,13 @@ const Turnos = () => {
   const { data: artists = [] } = useGetArtistsQuery();
   const { data: settings } = useGetSettingsQuery();
   const [createAppointment, { isLoading }] = useCreateAppointmentMutation();
+  const { data: suggestedData } = useGetProductsQuery({ sugerirEnTurno: true, limit: 24 });
+  const suggested = suggestedData?.products || [];
 
   const [artistaId, setArtistaId] = useState('');
   const [fechaHora, setFechaHora] = useState('');
   const [metodoPago, setMetodoPago] = useState('whatsapp');
+  const [picked, setPicked] = useState({});
   const [form, setForm] = useState({
     nombreCliente: user?.nombre || '',
     emailCliente: user?.email || '',
@@ -54,17 +58,78 @@ const Turnos = () => {
     return map;
   }, [slots]);
 
+  const unitPrice = (product) => Number(product.precioOferta || product.precio || 0);
+
+  const extrasTotal = suggested.reduce((sum, product) => {
+    const pick = picked[product._id];
+    if (!pick?.on) return sum;
+    return sum + unitPrice(product) * (pick.cantidad || 1);
+  }, 0);
+  const senia = Number(settings?.montoSenia ?? 0);
+  const chargeTotal = senia + extrasTotal;
+
+  const toggleProduct = (product) => {
+    setPicked((prev) => {
+      const current = prev[product._id];
+      if (current?.on) return { ...prev, [product._id]: { ...current, on: false } };
+      const tallas = product.atributos?.usaTallas ? product.tallas?.habilitadas || [] : [];
+      const medidas = product.atributos?.usaMedidas ? product.medidas?.habilitadas || [] : [];
+      const colores = product.atributos?.usaColores
+        ? (product.colores || []).filter((c) => c.habilitado !== false)
+        : [];
+      return {
+        ...prev,
+        [product._id]: {
+          on: true,
+          cantidad: 1,
+          talla: tallas.length === 1 ? tallas[0] : '',
+          medida: medidas.length === 1 ? medidas[0] : '',
+          color: colores.length === 1 ? colores[0].nombre : '',
+        },
+      };
+    });
+  };
+
+  const patchPick = (id, patch) => {
+    setPicked((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!artistaId || !fechaHora) {
       toast.error('Elegí artista y horario');
       return;
     }
+    const items = [];
+    for (const product of suggested) {
+      const pick = picked[product._id];
+      if (!pick?.on) continue;
+      if (product.atributos?.usaTallas && !pick.talla) {
+        toast.error(`Elegí un talle de ${product.nombre}`);
+        return;
+      }
+      if (product.atributos?.usaMedidas && !pick.medida) {
+        toast.error(`Elegí la medida de ${product.nombre}`);
+        return;
+      }
+      if (product.atributos?.usaColores && !pick.color) {
+        toast.error(`Elegí un color de ${product.nombre}`);
+        return;
+      }
+      items.push({
+        producto: product._id,
+        cantidad: pick.cantidad || 1,
+        talla: pick.talla || '',
+        medida: pick.medida || '',
+        color: pick.color || '',
+      });
+    }
     try {
       const res = await createAppointment({
         artistaId,
         fechaHora,
         metodoPago,
+        items,
         ...form,
       }).unwrap();
       setResult(res);
@@ -90,7 +155,7 @@ const Turnos = () => {
           Código <span className="text-primary-400 font-semibold">{result.appointment?.codigo}</span>
         </p>
         <p className="text-ink-soft text-sm mb-8">
-          Quedó pendiente de confirmación del estudio. Ya te abrimos WhatsApp con el mensaje del turno.
+          Quedó pendiente de confirmación. Ya te abrimos WhatsApp para coordinar los detalles con el estudio.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <a href={result.whatsappUrl} target="_blank" rel="noreferrer" className="btn-primary inline-flex items-center justify-center gap-2">
@@ -120,7 +185,7 @@ const Turnos = () => {
           <span className="text-ink font-semibold">
             {formatCurrency(settings?.montoSenia ?? 0)}
           </span>
-          . El admin confirma el turno después del pago.
+          . Si sumás insumos, se cobran junto con la seña. El estudio confirma el turno y los detalles.
         </p>
       </div>
 
@@ -201,9 +266,105 @@ const Turnos = () => {
           </div>
         )}
 
+        {suggested.length > 0 && (
+          <div>
+            <label className="block text-sm font-semibold mb-1">3. Insumos recomendados</label>
+            <p className="text-xs text-ink-soft mb-3">
+              Opcionales. Se suman al pago de la seña. El estudio te contacta para los detalles, no hay entrega que coordinar.
+            </p>
+            <div className="space-y-3">
+              {suggested.map((product) => {
+                const pick = picked[product._id] || { on: false, cantidad: 1, talla: '', medida: '', color: '' };
+                const tallas = product.atributos?.usaTallas ? product.tallas?.habilitadas || [] : [];
+                const medidas = product.atributos?.usaMedidas ? product.medidas?.habilitadas || [] : [];
+                const colores = product.atributos?.usaColores
+                  ? (product.colores || []).filter((c) => c.habilitado !== false)
+                  : [];
+                return (
+                  <div
+                    key={product._id}
+                    className={`rounded-xl border p-4 ${pick.on ? 'border-primary-400 bg-primary-400/10' : 'border-surface-border bg-surface'}`}
+                  >
+                    <label className="flex items-center gap-3 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={pick.on}
+                        onChange={() => toggleProduct(product)}
+                      />
+                      {product.imagenes?.[0]?.url && (
+                        <img src={product.imagenes[0].url} alt="" className="w-12 h-12 rounded-lg object-cover" />
+                      )}
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-sm font-medium text-ink truncate">{product.nombre}</span>
+                        <span className="block text-xs text-ink-soft">{formatCurrency(unitPrice(product))}</span>
+                      </span>
+                    </label>
+                    {pick.on && (
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        <label className="text-xs text-ink-soft">
+                          Cantidad
+                          <input
+                            type="number"
+                            min={1}
+                            max={product.stock}
+                            value={pick.cantidad}
+                            onChange={(e) => patchPick(product._id, {
+                              cantidad: Math.max(1, Math.min(product.stock, Number(e.target.value) || 1)),
+                            })}
+                            className="input-field mt-1 py-1.5"
+                          />
+                        </label>
+                        {tallas.length > 0 && (
+                          <label className="text-xs text-ink-soft">
+                            Talle
+                            <select
+                              value={pick.talla}
+                              onChange={(e) => patchPick(product._id, { talla: e.target.value })}
+                              className="input-field mt-1 py-1.5"
+                            >
+                              <option value="">Elegir</option>
+                              {tallas.map((t) => <option key={t} value={t}>{t}</option>)}
+                            </select>
+                          </label>
+                        )}
+                        {medidas.length > 0 && (
+                          <label className="text-xs text-ink-soft">
+                            {product.medidas?.etiqueta || 'Medida'}
+                            <select
+                              value={pick.medida}
+                              onChange={(e) => patchPick(product._id, { medida: e.target.value })}
+                              className="input-field mt-1 py-1.5"
+                            >
+                              <option value="">Elegir</option>
+                              {medidas.map((m) => <option key={m} value={m}>{m}{product.medidas?.unidad || ''}</option>)}
+                            </select>
+                          </label>
+                        )}
+                        {colores.length > 0 && (
+                          <label className="text-xs text-ink-soft">
+                            Color
+                            <select
+                              value={pick.color}
+                              onChange={(e) => patchPick(product._id, { color: e.target.value })}
+                              className="input-field mt-1 py-1.5"
+                            >
+                              <option value="">Elegir</option>
+                              {colores.map((c) => <option key={c.nombre} value={c.nombre}>{c.nombre}</option>)}
+                            </select>
+                          </label>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
-            <label className="block text-sm font-semibold mb-3">3. Tus datos</label>
+            <label className="block text-sm font-semibold mb-3">{suggested.length ? '4' : '3'}. Tus datos</label>
           </div>
           <input
             className="input-field"
@@ -237,7 +398,12 @@ const Turnos = () => {
         </div>
 
         <div>
-          <label className="block text-sm font-semibold mb-3">4. Pago de seña</label>
+          <label className="block text-sm font-semibold mb-1">{suggested.length ? '5' : '4'}. Pago</label>
+          <p className="text-xs text-ink-soft mb-3">
+            Seña {formatCurrency(senia)}
+            {extrasTotal > 0 ? ` + insumos ${formatCurrency(extrasTotal)}` : ''}.
+            Total {formatCurrency(chargeTotal)}.
+          </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
@@ -249,7 +415,7 @@ const Turnos = () => {
               <FaWhatsapp className="text-[#25D366]" size={22} />
               <div className="text-left">
                 <p className="font-semibold text-sm">WhatsApp</p>
-                <p className="text-xs text-ink-soft">Coordinás la seña con el estudio</p>
+                <p className="text-xs text-ink-soft">Coordinás el pago con el estudio</p>
               </div>
             </button>
             <button
@@ -262,14 +428,14 @@ const Turnos = () => {
               <FaCreditCard className="text-sky-400" size={20} />
               <div className="text-left">
                 <p className="font-semibold text-sm">Mercado Pago</p>
-                <p className="text-xs text-ink-soft">Pagás la seña online</p>
+                <p className="text-xs text-ink-soft">Pagás la seña y los insumos online</p>
               </div>
             </button>
           </div>
         </div>
 
         <button type="submit" disabled={isLoading} className="btn-primary w-full sm:w-auto">
-          {isLoading ? 'Enviando…' : `Solicitar turno · ${formatCurrency(settings?.montoSenia ?? 0)}`}
+          {isLoading ? 'Enviando…' : `Solicitar turno · ${formatCurrency(chargeTotal)}`}
         </button>
       </form>
     </div>
