@@ -18,6 +18,8 @@ const updateSettings = async (req, res, next) => {
       'instagram',
       'direccion',
       'nombreEstudio',
+      'heroImagen',
+      'heroImagenPublicId',
     ];
     const updates = {};
     for (const key of allowed) {

@@ -38,6 +38,7 @@ const PortfolioAdmin = lazy(() => import('./pages/admin/PortfolioAdmin'));
 const AppointmentsAdmin = lazy(() => import('./pages/admin/AppointmentsAdmin'));
 const AgendaAdmin = lazy(() => import('./pages/admin/AgendaAdmin'));
 const SettingsAdmin = lazy(() => import('./pages/admin/SettingsAdmin'));
+const HomeHeroAdmin = lazy(() => import('./pages/admin/HomeHeroAdmin'));
 
 const ProtectedRoute = ({ children }) => {
   const user = useSelector(selectCurrentUser);
@@ -109,6 +110,7 @@ const App = () => (
       <Route path="/admin/portfolio" element={<AdminRoute><PortfolioAdmin /></AdminRoute>} />
       <Route path="/admin/turnos" element={<AdminRoute><AppointmentsAdmin /></AdminRoute>} />
       <Route path="/admin/agenda" element={<AdminRoute><AgendaAdmin /></AdminRoute>} />
+      <Route path="/admin/fondo" element={<AdminRoute><HomeHeroAdmin /></AdminRoute>} />
       <Route path="/admin/configuracion" element={<AdminRoute><SettingsAdmin /></AdminRoute>} />
 
       <Route path="*" element={<NotFound />} />

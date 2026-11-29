@@ -17,6 +17,7 @@ import {
   HiOutlineClock,
   HiOutlineColorSwatch,
   HiOutlineCog,
+  HiOutlineSun,
 } from 'react-icons/hi';
 import Logo from '../common/Logo';
 
@@ -30,6 +31,7 @@ const NAV_ITEMS = [
   { to: '/admin/categorias', label: 'Categorías', icon: HiOutlineTag },
   { to: '/admin/ordenes', label: 'Pedidos', icon: HiOutlineClipboardList },
   { to: '/admin/cupones', label: 'Cupones', icon: HiOutlineTicket },
+  { to: '/admin/fondo', label: 'Fondo del home', icon: HiOutlineSun },
   { to: '/admin/banners', label: 'Banners', icon: HiOutlineCollection },
   { to: '/admin/popup', label: 'Popup WhatsApp', icon: HiOutlineChatAlt2 },
   { to: '/admin/cloudinary', label: 'Almacenamiento', icon: HiOutlinePhotograph },

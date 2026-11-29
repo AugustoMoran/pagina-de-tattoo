@@ -177,48 +177,50 @@ const ArtistsAdmin = () => {
       )}
 
       {show && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-start justify-center overflow-y-auto p-4">
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
           <form
             onSubmit={save}
-            className="bg-surface border border-surface-border rounded-xl p-6 w-full max-w-md my-8 space-y-4"
+            className="bg-surface border border-surface-border rounded-xl w-full max-w-md max-h-[calc(100vh-2rem)] flex flex-col"
           >
-            <h2 className="font-display text-xl font-bold">
+            <h2 className="font-display text-xl font-bold px-6 pt-6 pb-3 shrink-0">
               {editingId ? 'Editar' : 'Nuevo'} artista
             </h2>
-            <input
-              className="input-field"
-              placeholder="Nombre"
-              required
-              value={form.nombre}
-              onChange={(e) => setForm({ ...form, nombre: e.target.value })}
-            />
-            <textarea
-              className="input-field"
-              rows={2}
-              placeholder="Bio"
-              value={form.bio}
-              onChange={(e) => setForm({ ...form, bio: e.target.value })}
-            />
-            <input
-              className="input-field"
-              placeholder="Especialidades (separadas por coma)"
-              value={form.especialidades}
-              onChange={(e) => setForm({ ...form, especialidades: e.target.value })}
-            />
-            <input
-              className="input-field"
-              placeholder="Instagram"
-              value={form.instagram}
-              onChange={(e) => setForm({ ...form, instagram: e.target.value })}
-            />
-            <div>
-              <label className="text-sm font-medium mb-1 block">Foto</label>
-              <input type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
-              {form.foto?.url && (
-                <img src={form.foto.url} alt="" className="mt-2 w-20 h-20 object-cover rounded-lg" />
-              )}
+            <div className="px-6 space-y-4 overflow-y-auto">
+              <input
+                className="input-field"
+                placeholder="Nombre"
+                required
+                value={form.nombre}
+                onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+              />
+              <textarea
+                className="input-field"
+                rows={2}
+                placeholder="Bio"
+                value={form.bio}
+                onChange={(e) => setForm({ ...form, bio: e.target.value })}
+              />
+              <input
+                className="input-field"
+                placeholder="Especialidades (separadas por coma)"
+                value={form.especialidades}
+                onChange={(e) => setForm({ ...form, especialidades: e.target.value })}
+              />
+              <input
+                className="input-field"
+                placeholder="Instagram"
+                value={form.instagram}
+                onChange={(e) => setForm({ ...form, instagram: e.target.value })}
+              />
+              <div>
+                <label className="text-sm font-medium mb-1 block">Foto</label>
+                <input type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
+                {form.foto?.url && (
+                  <img src={form.foto.url} alt="" className="mt-2 w-20 h-20 object-cover rounded-lg" />
+                )}
+              </div>
             </div>
-            <div className="flex gap-2 pt-2">
+            <div className="flex gap-2 px-6 py-4 shrink-0 border-t border-surface-border">
               <button type="submit" className="btn-primary">
                 Guardar
               </button>

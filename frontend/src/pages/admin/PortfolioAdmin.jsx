@@ -124,23 +124,25 @@ const PortfolioAdmin = () => {
 
       {show && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-          <form onSubmit={save} className="bg-surface border border-surface-border rounded-xl p-6 w-full max-w-md space-y-3">
-            <h2 className="font-display text-xl font-bold">{editingId ? 'Editar' : 'Nuevo'} trabajo</h2>
-            <input className="input-field" placeholder="Título" value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} />
-            <input className="input-field" placeholder="Estilo (blackwork, fine line…)" value={form.estilo} onChange={(e) => setForm({ ...form, estilo: e.target.value })} />
-            <select className="input-field" value={form.artista} onChange={(e) => setForm({ ...form, artista: e.target.value })}>
-              <option value="">Sin artista</option>
-              {artists.map((a) => <option key={a._id} value={a._id}>{a.nombre}</option>)}
-            </select>
-            <textarea className="input-field" rows={2} placeholder="Descripción" value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} />
-            <input type="number" className="input-field" placeholder="Orden" value={form.orden} onChange={(e) => setForm({ ...form, orden: e.target.value })} />
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={form.destacado} onChange={(e) => setForm({ ...form, destacado: e.target.checked })} />
-              Destacado en home
-            </label>
-            <input type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
-            {form.imagen?.url && <img src={form.imagen.url} alt="" className="w-full max-h-48 object-cover rounded-lg" />}
-            <div className="flex gap-2">
+          <form onSubmit={save} className="bg-surface border border-surface-border rounded-xl w-full max-w-md max-h-[calc(100vh-2rem)] flex flex-col">
+            <h2 className="font-display text-xl font-bold px-6 pt-6 pb-3 shrink-0">{editingId ? 'Editar' : 'Nuevo'} trabajo</h2>
+            <div className="px-6 space-y-3 overflow-y-auto">
+              <input className="input-field" placeholder="Título" value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} />
+              <input className="input-field" placeholder="Estilo (blackwork, fine line…)" value={form.estilo} onChange={(e) => setForm({ ...form, estilo: e.target.value })} />
+              <select className="input-field" value={form.artista} onChange={(e) => setForm({ ...form, artista: e.target.value })}>
+                <option value="">Sin artista</option>
+                {artists.map((a) => <option key={a._id} value={a._id}>{a.nombre}</option>)}
+              </select>
+              <textarea className="input-field" rows={2} placeholder="Descripción" value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} />
+              <input type="number" className="input-field" placeholder="Orden" value={form.orden} onChange={(e) => setForm({ ...form, orden: e.target.value })} />
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={form.destacado} onChange={(e) => setForm({ ...form, destacado: e.target.checked })} />
+                Destacado en home
+              </label>
+              <input type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
+              {form.imagen?.url && <img src={form.imagen.url} alt="" className="w-full max-h-40 object-cover rounded-lg" />}
+            </div>
+            <div className="flex gap-2 px-6 py-4 shrink-0 border-t border-surface-border">
               <button type="submit" className="btn-primary">Guardar</button>
               <button type="button" className="btn-secondary" onClick={() => setShow(false)}>Cancelar</button>
             </div>

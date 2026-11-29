@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { useGetPortfolioQuery } from '../services/studioApi';
+import { useGetPortfolioQuery, useGetSettingsQuery } from '../services/studioApi';
 import { useGetProductsQuery } from '../services/productsApi';
 import ProductCard from '../components/products/ProductCard';
 import SEO from '../components/common/SEO';
@@ -11,7 +11,9 @@ const HERO_IMG =
   'https://images.unsplash.com/photo-1611501275019-9b5cda994e8d?auto=format&fit=crop&w=1920&q=80';
 
 const Home = () => {
+  const { data: settings } = useGetSettingsQuery();
   const { data: portfolio = [] } = useGetPortfolioQuery({ destacado: 'true' });
+  const heroImg = settings?.heroImagen || HERO_IMG;
   const { data: productsData } = useGetProductsQuery({ limit: 4, sort: 'newest' });
   const featured = portfolio.length ? portfolio.slice(0, 8) : [];
   const products = productsData?.products || [];
@@ -43,7 +45,7 @@ const Home = () => {
       {/* Hero — full-bleed, brand first */}
       <section className="relative min-h-[88vh] flex items-end overflow-hidden">
         <img
-          src={HERO_IMG}
+          src={heroImg}
           alt="MDFK Tattoo estudio"
           className="absolute inset-0 w-full h-full object-cover"
         />

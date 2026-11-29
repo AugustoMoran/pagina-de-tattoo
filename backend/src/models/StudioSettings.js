@@ -13,6 +13,8 @@ const studioSettingsSchema = new mongoose.Schema(
     instagram: { type: String, default: 'https://instagram.com/mdfk.tattoo' },
     direccion: { type: String, default: '' },
     nombreEstudio: { type: String, default: 'MDFK Tattoo' },
+    heroImagen: { type: String, default: '' },
+    heroImagenPublicId: { type: String, default: '' },
   },
   { timestamps: true }
 );
