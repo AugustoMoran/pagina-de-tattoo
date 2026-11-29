@@ -78,28 +78,47 @@ const getRelatedProducts = async (productId, categoriaId, limit = 4) => {
     .lean();
 };
 
+const normalizeColores = (colores) =>
+  (Array.isArray(colores) ? colores : [])
+    .map((c) => ({
+      nombre: String(c?.nombre || '').trim(),
+      codigo: c?.codigo || '#000000',
+      habilitado: c?.habilitado !== false,
+      imagen: {
+        url: c?.imagen?.url || '',
+        publicId: c?.imagen?.publicId || '',
+      },
+    }))
+    .filter((c) => c.nombre);
+
 const sanitizeProductData = (data) => {
   const clean = { ...data };
   if (!clean.categoria) delete clean.categoria;
-  if (!clean.descripcion) clean.descripcion = '';
-  if (!clean.precioOferta) clean.precioOferta = null;
+  if (clean.descripcion !== undefined && !clean.descripcion) clean.descripcion = '';
+  if (clean.precioOferta !== undefined && !clean.precioOferta) clean.precioOferta = null;
   if (clean.sugerirEnTurno !== undefined) {
     clean.sugerirEnTurno = clean.sugerirEnTurno === true || clean.sugerirEnTurno === 'true';
   }
 
-  const attrs = clean.atributos || {};
-  if (!attrs.usaTallas) {
-    clean.tallas = { habilitadas: [], rango: '' };
-  }
-  if (!attrs.usaColores) {
-    clean.colores = [];
-  }
-  if (!attrs.usaMedidas) {
-    clean.medidas = {
-      habilitadas: [],
-      unidad: clean.medidas?.unidad || 'mm',
-      etiqueta: clean.medidas?.etiqueta || 'Medida',
-    };
+  // Only touch variants when the form sent atributos. A stock-only update must not wipe colors.
+  if (clean.atributos) {
+    if (!clean.atributos.usaTallas) {
+      clean.tallas = { habilitadas: [], rango: '' };
+    }
+    if (!clean.atributos.usaColores) {
+      clean.colores = [];
+    } else if (Array.isArray(clean.colores)) {
+      clean.colores = normalizeColores(clean.colores);
+    }
+    if (!clean.atributos.usaMedidas) {
+      clean.medidas = {
+        habilitadas: [],
+        unidad: clean.medidas?.unidad || 'mm',
+        etiqueta: clean.medidas?.etiqueta || 'Medida',
+      };
+    }
+  } else if (Array.isArray(clean.colores)) {
+    clean.colores = normalizeColores(clean.colores);
   }
   return clean;
 };

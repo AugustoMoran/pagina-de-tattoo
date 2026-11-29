@@ -10,6 +10,7 @@ import ProductCard from '../components/products/ProductCard';
 import { HiOutlineHeart, HiHeart, HiOutlineShoppingCart, HiChevronLeft, HiOutlineFilm, HiChevronRight } from 'react-icons/hi';
 import { FaWhatsapp, FaCreditCard } from 'react-icons/fa';
 import { generateWhatsAppLink } from '../utils/generateWhatsAppLink';
+import { productCover } from '../utils/productMedia';
 import SEO from '../components/common/SEO';
 
 const ProductDetail = () => {
@@ -41,6 +42,11 @@ const ProductDetail = () => {
     if (product.imagenes?.length) {
       product.imagenes.forEach((img) => list.push({ type: 'image', ...img }));
     }
+    (product.colores || []).forEach((c) => {
+      if (c.imagen?.url && !list.some((item) => item.url === c.imagen.url)) {
+        list.push({ type: 'image', url: c.imagen.url, publicId: c.imagen.publicId, color: c.nombre });
+      }
+    });
     if (product.videos?.length) {
       product.videos.forEach((vid) => list.push({ type: 'video', ...vid }));
     }
@@ -72,11 +78,11 @@ const ProductDetail = () => {
   const attrs = product
     ? {
         usaTallas:
-          product.atributos?.usaTallas ?? (product.tallas?.habilitadas?.length > 0),
+          !!product.atributos?.usaTallas || (product.tallas?.habilitadas?.length > 0),
         usaMedidas:
-          product.atributos?.usaMedidas ?? (product.medidas?.habilitadas?.length > 0),
+          !!product.atributos?.usaMedidas || (product.medidas?.habilitadas?.length > 0),
         usaColores:
-          product.atributos?.usaColores ?? (product.colores?.filter((c) => c.habilitado !== false).length > 0),
+          !!product.atributos?.usaColores || (product.colores || []).some((c) => c.habilitado !== false),
       }
     : { usaTallas: false, usaMedidas: false, usaColores: false };
 
@@ -148,7 +154,7 @@ const ProductDetail = () => {
       <SEO
         title={`${product.nombre} | MDFK Tattoo`}
         description={product.descripcion?.substring(0, 160)}
-        image={product.imagenes?.[0]?.url}
+        image={productCover(product, selectedColor)}
         type="product"
       />
 

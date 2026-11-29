@@ -74,7 +74,9 @@ const OrderHistory = () => {
 
                 <div className="flex items-center gap-2 text-xs text-ink-soft">
                   {order.items?.slice(0, 3).map((item) => (
-                    <span key={item._id} className="truncate max-w-[120px]">{item.nombre}</span>
+                    <span key={`${item.nombre}-${item.color || ''}-${item.talla || ''}`} className="truncate max-w-[180px]">
+                      {item.nombre}{item.descripcion ? ` · ${item.descripcion}` : ''}
+                    </span>
                   ))}
                   {order.items?.length > 3 && <span>+{order.items.length - 3} más</span>}
                 </div>

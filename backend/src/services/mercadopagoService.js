@@ -34,7 +34,7 @@ const createPreference = async (order) => {
     console.log('\n📦 Processing order items...');
     const items = order.items.map((item) => ({
       id: item.producto.toString(),
-      title: item.nombre,
+      title: item.descripcion ? `${item.nombre} — ${item.descripcion}` : item.nombre,
       quantity: item.cantidad,
       unit_price: Number(item.precio),
       currency_id: 'ARS',

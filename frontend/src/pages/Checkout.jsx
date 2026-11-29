@@ -8,6 +8,7 @@ import { useClearCartMutation } from '../services/cartApi';
 import { selectCurrentUser } from '../features/auth/authSlice';
 import { formatCurrency } from '../utils/formatCurrency';
 import { generateWhatsAppLink } from '../utils/generateWhatsAppLink';
+import { productCover, variantDescription } from '../utils/productMedia';
 import toast from 'react-hot-toast';
 import { FaWhatsapp, FaCreditCard } from 'react-icons/fa';
 
@@ -190,9 +191,18 @@ const Checkout = () => {
               {items.map((item) => {
                 const price = item.producto?.precioOferta || item.producto?.precio || 0;
                 const nombre = item.producto?.nombre || '';
+                const detalle = variantDescription(item);
+                const imagen = productCover(item.producto, item.color);
+                const key = `${item.producto?._id || item.producto}-${item.talla || ''}-${item.color || ''}`;
                 return (
-                  <li key={item.producto?._id || item.producto} className="py-2 flex justify-between text-sm">
-                    <span className="text-ink-soft truncate max-w-[60%]">{nombre} <span className="text-ink-soft/60">x{item.cantidad}</span></span>
+                  <li key={key} className="py-2 flex items-center gap-2 text-sm">
+                    <div className="w-10 h-10 rounded-lg overflow-hidden bg-pearl flex-shrink-0">
+                      {imagen && <img src={imagen} alt="" className="w-full h-full object-cover" />}
+                    </div>
+                    <span className="text-ink-soft min-w-0 flex-1">
+                      <span className="block truncate">{nombre} <span className="text-ink-soft/60">x{item.cantidad}</span></span>
+                      {detalle && <span className="block text-xs text-ink">{detalle}</span>}
+                    </span>
                     <span className="font-medium">{formatCurrency(price * item.cantidad)}</span>
                   </li>
                 );

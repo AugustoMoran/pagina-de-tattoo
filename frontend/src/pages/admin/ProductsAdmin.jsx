@@ -15,6 +15,7 @@ import {
 } from '../../services/productsApi';
 import { useUploadImageMutation } from '../../services/cartApi';
 import { formatCurrency } from '../../utils/formatCurrency';
+import { productCover } from '../../utils/productMedia';
 import toast from 'react-hot-toast';
 import {
   HiOutlinePlus,
@@ -533,8 +534,8 @@ const ProductsAdmin = () => {
                   className="w-full px-4 py-3 flex items-center gap-3 hover:bg-white/5 transition-colors border-b border-surface-border last:border-b-0 text-left"
                 >
                   <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-pearl">
-                    {product.imagenes?.[0]?.url ? (
-                      <img src={product.imagenes[0].url} alt={product.nombre} className="w-full h-full object-cover" />
+                    {productCover(product) ? (
+                      <img src={productCover(product)} alt={product.nombre} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-ink-soft">
                         <HiOutlineSearch size={16} />
@@ -1211,8 +1212,8 @@ const ProductsAdmin = () => {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1">
                         <div className="w-10 h-10 rounded-lg overflow-hidden bg-pearl flex-shrink-0">
-                          {p.imagenes?.[0]?.url ? (
-                            <img src={p.imagenes[0].url} alt="" className="w-full h-full object-cover" />
+                          {productCover(p) ? (
+                            <img src={productCover(p)} alt="" className="w-full h-full object-cover" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center">
                               <HiOutlinePhotograph size={14} className="text-ink-soft" />

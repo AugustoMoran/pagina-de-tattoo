@@ -6,6 +6,7 @@ import { closeCart, selectCartIsOpen } from '../../features/cart/cartSlice';
 import { useSelector } from 'react-redux';
 import useCart from '../../hooks/useCart';
 import { formatCurrency } from '../../utils/formatCurrency';
+import { productCover, variantDescription } from '../../utils/productMedia';
 
 const CartDrawer = () => {
   const dispatch = useDispatch();
@@ -58,11 +59,12 @@ const CartDrawer = () => {
                 const producto = item.producto;
                 const id = producto?._id || producto;
                 const price = Number(producto?.precioOferta || producto?.precio || 0) || 0;
-                const imagen = producto?.imagenes?.[0]?.url || '';
+                const imagen = productCover(producto, item.color);
                 const nombre = producto?.nombre || item.nombre || 'Producto sin nombre';
+                const detalle = variantDescription(item);
 
                 return (
-                  <li key={id} className="flex gap-3">
+                  <li key={`${id}-${item.talla || ''}-${item.color || ''}`} className="flex gap-3">
                     <div className="w-16 h-16 rounded-xl overflow-hidden bg-pearl flex-shrink-0">
                       {imagen && <img src={imagen} alt={nombre} className="w-full h-full object-cover" />}
                     </div>
@@ -70,8 +72,7 @@ const CartDrawer = () => {
                       <p className="text-sm font-medium line-clamp-2 mb-1">{nombre}</p>
                       <div className="text-xs text-ink-soft mb-2 space-y-0.5">
                         <p>{formatCurrency(price)} c/u</p>
-                        {item.talla && <p>Talla: <span className="font-medium text-ink">{item.talla}</span></p>}
-                        {item.color && <p>Color: <span className="font-medium text-ink">{item.color}</span></p>}
+                        {detalle && <p className="font-medium text-ink">{detalle}</p>}
                       </div>
                       <div className="flex items-center gap-2">
                         <button

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { HiOutlineHeart, HiHeart, HiOutlineShoppingCart } from 'react-icons/hi';
 import { formatCurrency } from '../../utils/formatCurrency';
 import useCart from '../../hooks/useCart';
@@ -7,15 +7,18 @@ import { useToggleFavoriteMutation, useGetMeQuery } from '../../services/authApi
 import { useSelector } from 'react-redux';
 import { selectCurrentUser } from '../../features/auth/authSlice';
 import toast from 'react-hot-toast';
+import { productCover } from '../../utils/productMedia';
 
 const ProductCard = ({ product }) => {
+  const navigate = useNavigate();
   const { addToCart } = useCart();
   const user = useSelector(selectCurrentUser);
   const { data: me } = useGetMeQuery(undefined, { skip: !user });
   const [toggleFavorite] = useToggleFavoriteMutation();
 
   const isFavorite = me?.favoritos?.includes(product._id);
-  const image = product.imagenes?.[0]?.url || 'https://via.placeholder.com/400x400?text=Sin+imagen';
+  const needsColor = (product.colores || []).some((c) => c.habilitado !== false);
+  const image = productCover(product) || 'https://via.placeholder.com/400x400?text=Sin+imagen';
   const displayPrice = product.precioOferta || product.precio;
   const hasDiscount = product.precioOferta && product.precioOferta < product.precio;
 
@@ -29,6 +32,10 @@ const ProductCard = ({ product }) => {
 
   const handleAddToCart = (e) => {
     e.preventDefault();
+    if (needsColor) {
+      navigate(`/insumos/${product._id}`);
+      return;
+    }
     addToCart(product, 1);
   };
 

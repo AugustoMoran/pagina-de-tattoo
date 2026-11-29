@@ -2,7 +2,11 @@ const transporter = require('../config/mailer');
 
 const formatOrderItems = (items) => {
   return items
-    .map((i) => `- ${i.nombre} x${i.cantidad} (Talla: ${i.talla}, Color: ${i.color}) = $${(i.precio * i.cantidad).toFixed(2)}`)
+    .map((i) => {
+      const detail = i.descripcion
+        || [i.color && `Color: ${i.color}`, i.talla && `Variante: ${i.talla}`].filter(Boolean).join(' · ');
+      return `- ${i.nombre} x${i.cantidad}${detail ? ` (${detail})` : ''} = $${(i.precio * i.cantidad).toFixed(2)}`;
+    })
     .join('\n');
 };
 

@@ -4,7 +4,7 @@ const Product = require('../models/Product');
 const getCart = async (userId) => {
   const cart = await Cart.findOne({ usuario: userId }).populate({
     path: 'items.producto',
-    select: 'nombre precio precioOferta imagenes stock isActive',
+    select: 'nombre precio precioOferta imagenes colores atributos medidas stock isActive',
   });
   return cart || { items: [] };
 };
@@ -41,7 +41,10 @@ const addToCart = async (userId, productoId, cantidad = 1, talla, color) => {
 
   // Solo validar talla si el producto tiene tallas habilitadas
   if (product.tallas?.habilitadas?.length > 0 && talla) {
-    if (!product.tallas.habilitadas.includes(talla)) {
+    const tallaOk = product.tallas.habilitadas.some(
+      (t) => talla === t || String(talla).startsWith(`${t} /`)
+    );
+    if (!tallaOk) {
       throw Object.assign(new Error('Talla no disponible.'), { statusCode: 400 });
     }
   }

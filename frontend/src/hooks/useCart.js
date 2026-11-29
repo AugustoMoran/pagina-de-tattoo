@@ -54,10 +54,10 @@ const useCart = () => {
         const result = await removeFromCartApi({ productoId, talla, color }).unwrap();
         if (result?.items) dispatch(setItems(result.items));
       } catch {
-        dispatch(removeItem(productoId));
+        dispatch(removeItem({ productoId, talla, color }));
       }
     } else {
-      dispatch(removeItem(productoId));
+      dispatch(removeItem({ productoId, talla, color }));
     }
   };
 
@@ -72,10 +72,10 @@ const useCart = () => {
           if (result?.items) dispatch(setItems(result.items));
         }
       } catch {
-        dispatch(updateQuantity({ productoId, cantidad }));
+        dispatch(updateQuantity({ productoId, cantidad, talla, color }));
       }
     } else {
-      dispatch(updateQuantity({ productoId, cantidad }));
+      dispatch(updateQuantity({ productoId, cantidad, talla, color }));
     }
   };
 

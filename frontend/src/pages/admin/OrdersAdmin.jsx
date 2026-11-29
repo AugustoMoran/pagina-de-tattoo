@@ -205,7 +205,17 @@ const OrdersAdmin = () => {
                           <tbody>
                             {order.items?.map((item, i) => (
                               <tr key={i} className="border-b border-surface-border/60 last:border-0 text-ink">
-                                <td className="px-2 py-2">{item.nombre}</td>
+                                <td className="px-2 py-2">
+                                  <div className="flex items-center gap-2">
+                                    {item.imagen && (
+                                      <img src={item.imagen} alt="" className="w-8 h-8 rounded object-cover flex-shrink-0" />
+                                    )}
+                                    <div>
+                                      <p>{item.nombre}</p>
+                                      {item.descripcion && <p className="text-ink-soft">{item.descripcion}</p>}
+                                    </div>
+                                  </div>
+                                </td>
                                 <td className="text-right px-2 py-2">{item.cantidad}</td>
                                 <td className="px-2 py-2">
                                   <span className="text-xs bg-white/5 border border-surface-border text-ink px-2 py-1 rounded font-medium">

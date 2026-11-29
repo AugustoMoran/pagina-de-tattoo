@@ -36,17 +36,26 @@ const cartSlice = createSlice({
       saveToStorage(state.items);
     },
     removeItem: (state, action) => {
-      state.items = state.items.filter(
-        (i) => (i.producto._id || i.producto) !== action.payload
-      );
+      const payload = action.payload || {};
+      const productoId = payload.productoId || action.payload;
+      const { talla, color } = payload;
+      state.items = state.items.filter((i) => {
+        const id = i.producto?._id || i.producto;
+        if (id !== productoId) return true;
+        if (talla === undefined && color === undefined) return false;
+        return !(i.talla === talla && i.color === color);
+      });
       saveToStorage(state.items);
     },
     updateQuantity: (state, action) => {
-      const { productoId, cantidad } = action.payload;
-      const item = state.items.find((i) => (i.producto._id || i.producto) === productoId);
+      const { productoId, cantidad, talla, color } = action.payload;
+      const item = state.items.find((i) => {
+        const id = i.producto?._id || i.producto;
+        return id === productoId && i.talla === talla && i.color === color;
+      });
       if (item) {
         if (cantidad <= 0) {
-          state.items = state.items.filter((i) => (i.producto._id || i.producto) !== productoId);
+          state.items = state.items.filter((i) => i !== item);
         } else {
           item.cantidad = cantidad;
         }

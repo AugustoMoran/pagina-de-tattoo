@@ -3,10 +3,11 @@ export const generateWhatsAppLink = (items, total, phone) => {
   const itemsList = items
     .map((i) => {
       const price = i.producto?.precioOferta || i.producto?.precio || i.precio;
+      const detail = i.descripcion
+        || [i.color && `Color: ${i.color}`, i.talla && `Variante: ${i.talla}`].filter(Boolean).join(' · ');
       let itemText = `• ${i.producto?.nombre || i.nombre} x${i.cantidad}`;
-      if (i.talla) itemText += ` - Talla: ${i.talla}`;
-      if (i.color) itemText += ` - Color: ${i.color}`;
-      itemText += ` = $${(price * i.cantidad).toFixed(2)}`;
+      if (detail) itemText += `\n  ${detail}`;
+      itemText += `\n  $${(price * i.cantidad).toFixed(2)}`;
       return itemText;
     })
     .join('\n');
@@ -22,10 +23,9 @@ export const generateOrderWhatsAppLink = (order, phone) => {
   const number = phone || import.meta.env.VITE_WHATSAPP_NUMBER || '5491137764237';
   const itemsList = (order.items || [])
     .map((item) => {
-      let line = `• ${item.nombre} x${item.cantidad}`;
-      if (item.talla) line += ` — Talla: ${item.talla}`;
-      if (item.color) line += ` — Color: ${item.color}`;
-      return line;
+      const detail = item.descripcion
+        || [item.color && `Color: ${item.color}`, item.talla && `Variante: ${item.talla}`].filter(Boolean).join(' · ');
+      return `• ${item.nombre} x${item.cantidad}${detail ? `\n  ${detail}` : ''}`;
     })
     .join('\n');
 

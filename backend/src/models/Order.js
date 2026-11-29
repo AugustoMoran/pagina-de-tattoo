@@ -9,6 +9,7 @@ const orderItemSchema = new mongoose.Schema(
     imagen: { type: String, default: '' },
     talla: { type: String, required: false, default: null },
     color: { type: String, required: false, default: null },
+    descripcion: { type: String, default: '' },
   },
   { _id: false }
 );

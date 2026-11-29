@@ -26,27 +26,39 @@ const createOrder = async ({ userId, guestData, items, cuponCodigo, metodoPago }
 
     // Validar talla solo si el producto tiene tallas habilitadas
     if (product.tallas?.habilitadas?.length > 0 && item.talla) {
-      if (!product.tallas.habilitadas.includes(item.talla)) {
+      const tallaOk = product.tallas.habilitadas.some(
+        (t) => item.talla === t || String(item.talla).startsWith(`${t} /`)
+      );
+      if (!tallaOk) {
         throw Object.assign(new Error(`Talla no disponible: ${item.talla}`), { statusCode: 400 });
       }
     }
     
     // Validar color solo si el producto tiene colores
-    if (product.colores?.length > 0 && item.color) {
-      const colorDisponible = product.colores.find(c => c.nombre === item.color || c.codigo === item.color);
-      if (!colorDisponible || !colorDisponible.habilitado) {
+    let colorDoc = null;
+    if (product.colores?.length > 0) {
+      if (!item.color) {
+        throw Object.assign(new Error(`Elegí un color de ${product.nombre}.`), { statusCode: 400 });
+      }
+      colorDoc = product.colores.find(c => c.nombre === item.color || c.codigo === item.color);
+      if (!colorDoc || !colorDoc.habilitado) {
         throw Object.assign(new Error(`Color no disponible: ${item.color}`), { statusCode: 400 });
       }
     }
+
+    const descripcionParts = [];
+    if (colorDoc?.nombre || item.color) descripcionParts.push(`Color: ${colorDoc?.nombre || item.color}`);
+    if (item.talla) descripcionParts.push(`Variante: ${item.talla}`);
 
     orderItems.push({
       producto: product._id,
       nombre: product.nombre,
       precio: product.precioOferta || product.precio,
       cantidad: item.cantidad,
-      imagen: product.imagenes[0]?.url || '',
-      talla: item.talla,
-      color: item.color,
+      imagen: colorDoc?.imagen?.url || product.imagenes?.[0]?.url || '',
+      talla: item.talla || null,
+      color: colorDoc?.nombre || item.color || null,
+      descripcion: descripcionParts.join(' · '),
     });
     subtotal += (product.precioOferta || product.precio) * item.cantidad;
   }
