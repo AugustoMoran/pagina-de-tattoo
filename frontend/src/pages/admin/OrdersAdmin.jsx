@@ -196,7 +196,7 @@ const OrdersAdmin = () => {
                             <tr className="border-b border-surface-border text-ink-soft">
                               <th className="text-left px-2 py-2">Producto</th>
                               <th className="text-right px-2 py-2">Cantidad</th>
-                              <th className="text-left px-2 py-2">Talla</th>
+                              <th className="text-left px-2 py-2">Variante</th>
                               <th className="text-left px-2 py-2">Color</th>
                               <th className="text-right px-2 py-2">Precio unit.</th>
                               <th className="text-right px-2 py-2">Subtotal</th>
@@ -218,9 +218,19 @@ const OrdersAdmin = () => {
                                 </td>
                                 <td className="text-right px-2 py-2">{item.cantidad}</td>
                                 <td className="px-2 py-2">
-                                  <span className="text-xs bg-white/5 border border-surface-border text-ink px-2 py-1 rounded font-medium">
-                                    {item.talla || '—'}
-                                  </span>
+                                  <div className="space-y-1">
+                                    {item.talla && (
+                                      <span className="inline-block text-xs bg-white/5 border border-surface-border text-ink px-2 py-1 rounded font-medium">
+                                        Talle {item.talla}
+                                      </span>
+                                    )}
+                                    {item.medida && (
+                                      <span className="inline-block text-xs bg-white/5 border border-surface-border text-ink px-2 py-1 rounded font-medium">
+                                        {item.medida}
+                                      </span>
+                                    )}
+                                    {!item.talla && !item.medida && <span className="text-ink-soft">—</span>}
+                                  </div>
                                 </td>
                                 <td className="px-2 py-2">
                                   <div className="flex items-center gap-2">

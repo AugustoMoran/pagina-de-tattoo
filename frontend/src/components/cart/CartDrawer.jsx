@@ -64,7 +64,7 @@ const CartDrawer = () => {
                 const detalle = variantDescription(item);
 
                 return (
-                  <li key={`${id}-${item.talla || ''}-${item.color || ''}`} className="flex gap-3">
+                  <li key={`${id}-${item.talla || ''}-${item.medida || ''}-${item.color || ''}`} className="flex gap-3">
                     <div className="w-16 h-16 rounded-xl overflow-hidden bg-pearl flex-shrink-0">
                       {imagen && <img src={imagen} alt={nombre} className="w-full h-full object-cover" />}
                     </div>
@@ -76,14 +76,14 @@ const CartDrawer = () => {
                       </div>
                       <div className="flex items-center gap-2">
                         <button
-                          onClick={() => updateQuantity(id, item.cantidad - 1, item.talla, item.color)}
+                          onClick={() => updateQuantity(id, item.cantidad - 1, item.talla, item.color, item.medida)}
                           className="w-7 h-7 rounded-full border border-surface-border text-ink flex items-center justify-center text-sm hover:border-primary-400 hover:text-primary-400"
                         >
                           -
                         </button>
                         <span className="text-sm font-medium w-5 text-center text-ink">{item.cantidad}</span>
                         <button
-                          onClick={() => updateQuantity(id, item.cantidad + 1, item.talla, item.color)}
+                          onClick={() => updateQuantity(id, item.cantidad + 1, item.talla, item.color, item.medida)}
                           className="w-7 h-7 rounded-full border border-surface-border text-ink flex items-center justify-center text-sm hover:border-primary-400 hover:text-primary-400"
                         >
                           +
@@ -92,7 +92,7 @@ const CartDrawer = () => {
                     </div>
                     <div className="flex flex-col items-end justify-between">
                       <button
-                        onClick={() => removeFromCart(id, item.talla, item.color)}
+                        onClick={() => removeFromCart(id, item.talla, item.color, item.medida)}
                         className="text-ink-soft hover:text-red-400 transition-colors p-1"
                       >
                         <HiOutlineTrash size={16} />

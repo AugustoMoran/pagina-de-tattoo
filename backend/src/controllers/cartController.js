@@ -20,11 +20,11 @@ const syncCart = async (req, res, next) => {
 
 const addItem = async (req, res, next) => {
   try {
-    let { productoId, cantidad, talla, color } = req.body;
-    // Convertir strings vacíos a null para consistencia
+    let { productoId, cantidad, talla, color, medida } = req.body;
     talla = talla === '' ? null : talla;
     color = color === '' ? null : color;
-    const cart = await cartService.addToCart(req.user._id, productoId, cantidad, talla, color);
+    medida = medida === '' ? null : medida;
+    const cart = await cartService.addToCart(req.user._id, productoId, cantidad, talla, color, medida);
     res.json(cart);
   } catch (error) {
     next(error);
@@ -33,11 +33,11 @@ const addItem = async (req, res, next) => {
 
 const updateItem = async (req, res, next) => {
   try {
-    let { cantidad, talla, color } = req.body;
-    // Convertir strings vacíos a null para consistencia
+    let { cantidad, talla, color, medida } = req.body;
     talla = talla === '' ? null : talla;
     color = color === '' ? null : color;
-    const cart = await cartService.updateCartItem(req.user._id, req.params.productoId, cantidad, talla, color);
+    medida = medida === '' ? null : medida;
+    const cart = await cartService.updateCartItem(req.user._id, req.params.productoId, cantidad, talla, color, medida);
     res.json(cart);
   } catch (error) {
     next(error);
@@ -46,11 +46,11 @@ const updateItem = async (req, res, next) => {
 
 const removeItem = async (req, res, next) => {
   try {
-    let { talla, color } = req.query;
-    // Convertir strings vacíos a null para consistencia
+    let { talla, color, medida } = req.query;
     talla = talla === '' ? null : talla;
     color = color === '' ? null : color;
-    const cart = await cartService.removeFromCart(req.user._id, req.params.productoId, talla, color);
+    medida = medida === '' ? null : medida;
+    const cart = await cartService.removeFromCart(req.user._id, req.params.productoId, talla, color, medida);
     res.json(cart);
   } catch (error) {
     next(error);

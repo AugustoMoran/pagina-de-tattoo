@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useGetProductQuery, useGetRelatedProductsQuery } from '../services/productsApi';
 import { useToggleFavoriteMutation, useGetMeQuery } from '../services/authApi';
@@ -10,8 +10,9 @@ import ProductCard from '../components/products/ProductCard';
 import { HiOutlineHeart, HiHeart, HiOutlineShoppingCart, HiChevronLeft, HiOutlineFilm, HiChevronRight } from 'react-icons/hi';
 import { FaWhatsapp, FaCreditCard } from 'react-icons/fa';
 import { generateWhatsAppLink } from '../utils/generateWhatsAppLink';
-import { productCover } from '../utils/productMedia';
+import { productCover, variantDescription } from '../utils/productMedia';
 import SEO from '../components/common/SEO';
+import toast from 'react-hot-toast';
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -27,6 +28,7 @@ const ProductDetail = () => {
   const [selectedTalla, setSelectedTalla] = useState(null);
   const [selectedMedida, setSelectedMedida] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
+  const drag = useRef(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -39,40 +41,52 @@ const ProductDetail = () => {
   const media = useMemo(() => {
     if (!product) return [];
     const list = [];
-    if (product.imagenes?.length) {
-      product.imagenes.forEach((img) => list.push({ type: 'image', ...img }));
-    }
+    const colorByUrl = new Map();
     (product.colores || []).forEach((c) => {
-      if (c.imagen?.url && !list.some((item) => item.url === c.imagen.url)) {
-        list.push({ type: 'image', url: c.imagen.url, publicId: c.imagen.publicId, color: c.nombre });
-      }
+      if (c.habilitado === false || !c.imagen?.url || colorByUrl.has(c.imagen.url)) return;
+      colorByUrl.set(c.imagen.url, c.nombre);
     });
-    if (product.videos?.length) {
-      product.videos.forEach((vid) => list.push({ type: 'video', ...vid }));
-    }
+    (product.imagenes || []).forEach((img) => {
+      list.push({ type: 'image', url: img.url, publicId: img.publicId, color: colorByUrl.get(img.url) || null });
+    });
+    (product.colores || []).forEach((c) => {
+      if (c.habilitado === false || !c.imagen?.url) return;
+      if (list.some((item) => item.url === c.imagen.url)) return;
+      list.push({ type: 'image', url: c.imagen.url, publicId: c.imagen.publicId, color: c.nombre });
+    });
+    (product.videos || []).forEach((vid) => list.push({ type: 'video', url: vid.url, publicId: vid.publicId, color: null }));
     if (list.length === 0) {
-      list.push({ type: 'image', url: 'https://via.placeholder.com/600x600?text=Sin+imagen' });
+      list.push({ type: 'image', url: 'https://via.placeholder.com/600x600?text=Sin+imagen', color: null });
     }
     return list;
   }, [product]);
 
-  const colorImageUrl = useMemo(() => {
-    if (!product || !selectedColor) return null;
-    const color = product.colores?.find((c) => c.nombre === selectedColor);
-    return color?.imagen?.url || null;
-  }, [product, selectedColor]);
+  const goTo = (index) => {
+    if (media.length < 2) return;
+    const next = ((index % media.length) + media.length) % media.length;
+    setSelectedImage(next);
+    if (media[next]?.color) setSelectedColor(media[next].color);
+  };
 
-  const mainDisplay = colorImageUrl
-    ? { type: 'image', url: colorImageUrl }
-    : media[selectedImage];
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (media.length < 2) return;
+      event.preventDefault();
+      goTo(event.key === 'ArrowLeft' ? selectedImage - 1 : selectedImage + 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [media, selectedImage]);
+
+  const mainDisplay = media[selectedImage] || media[0];
 
   const selectColor = (nombre) => {
     setSelectedColor(nombre);
-    const color = product.colores?.find((c) => c.nombre === nombre);
-    if (color?.imagen?.url) {
-      // Prefer color-linked image as main view
-      setSelectedImage(0);
-    }
+    const index = media.findIndex((item) => item.color === nombre);
+    if (index >= 0) setSelectedImage(index);
   };
 
   const attrs = product
@@ -94,26 +108,33 @@ const ProductDetail = () => {
   const medidaUnidad = product?.medidas?.unidad || 'mm';
   const medidaEtiqueta = product?.medidas?.etiqueta || 'Medida';
 
-  const buildVariantLabel = () => {
-    const parts = [];
-    if (selectedTalla) parts.push(selectedTalla);
-    if (selectedMedida) parts.push(`${selectedMedida}${medidaUnidad}`);
-    return parts.length ? parts.join(' / ') : null;
+  const selectionLine = variantDescription({
+    producto: product,
+    color: selectedColor,
+    talla: selectedTalla,
+    medida: selectedMedida,
+  });
+
+  const missingOptions = () => {
+    const missing = [];
+    if (tallasActivas.length && !selectedTalla) missing.push('talle');
+    if (medidasActivas.length && !selectedMedida) missing.push(medidaEtiqueta.toLowerCase());
+    if (coloresActivos.length && !selectedColor) missing.push('color');
+    return missing;
   };
 
-  const variantsReady = () => {
-    if (tallasActivas.length && !selectedTalla) return false;
-    if (medidasActivas.length && !selectedMedida) return false;
-    if (coloresActivos.length && !selectedColor) return false;
-    return true;
+  const variantsReady = () => missingOptions().length === 0;
+
+  const guardVariants = () => {
+    const missing = missingOptions();
+    if (!missing.length) return true;
+    toast.error(`Elegí ${missing.join(', ')} antes de continuar`);
+    return false;
   };
 
   const handleBuyWithMP = () => {
-    if (!variantsReady()) {
-      alert('Seleccioná las opciones del producto (talle, medida y/o color)');
-      return;
-    }
-    addToCart(product, qty, buildVariantLabel(), selectedColor);
+    if (!guardVariants()) return;
+    addToCart(product, qty, selectedTalla, selectedColor, selectedMedida);
     navigate('/checkout');
   };
 
@@ -145,7 +166,7 @@ const ProductDetail = () => {
   const hasDiscount = product.precioOferta && product.precioOferta < product.precio;
 
   const waLink = generateWhatsAppLink(
-    [{ producto: product, cantidad: qty, talla: buildVariantLabel(), color: selectedColor }],
+    [{ producto: product, cantidad: qty, talla: selectedTalla, medida: selectedMedida, color: selectedColor }],
     displayPrice * qty
   );
 
@@ -170,7 +191,25 @@ const ProductDetail = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14 mb-16">
         <div>
-          <div className="rounded-xl overflow-hidden bg-surface border border-surface-border mb-3 relative group aspect-square">
+          <div
+            className="rounded-xl overflow-hidden bg-surface border border-surface-border mb-3 relative aspect-square touch-pan-y"
+            onPointerDown={(event) => {
+              if (event.target.closest('button')) {
+                drag.current = null;
+                return;
+              }
+              drag.current = { x: event.clientX, y: event.clientY };
+            }}
+            onPointerUp={(event) => {
+              if (!drag.current) return;
+              const dx = event.clientX - drag.current.x;
+              const dy = event.clientY - drag.current.y;
+              drag.current = null;
+              if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return;
+              goTo(dx > 0 ? selectedImage - 1 : selectedImage + 1);
+            }}
+            onPointerCancel={() => { drag.current = null; }}
+          >
             {mainDisplay?.type === 'video' ? (
               <video
                 src={mainDisplay?.url}
@@ -184,36 +223,52 @@ const ProductDetail = () => {
             ) : (
               <img
                 src={mainDisplay?.url}
-                alt={product.nombre}
-                className="w-full h-full object-contain transition-opacity duration-300"
-                key={mainDisplay?.url}
+                alt={mainDisplay?.color ? `${product.nombre} — ${mainDisplay.color}` : product.nombre}
+                draggable={false}
+                className="w-full h-full object-contain select-none"
+                key={`${selectedImage}-${mainDisplay?.url}`}
               />
             )}
 
-            {!colorImageUrl && media.length > 1 && (
+            {media.length > 1 && (
               <>
                 <button
-                  onClick={() => setSelectedImage((prev) => (prev === 0 ? media.length - 1 : prev - 1))}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                  type="button"
+                  aria-label="Foto anterior"
+                  onClick={() => goTo(selectedImage - 1)}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 bg-black/55 hover:bg-black/80 text-white p-2 rounded-full z-10"
                 >
-                  <HiChevronLeft size={24} />
+                  <HiChevronLeft size={22} />
                 </button>
                 <button
-                  onClick={() => setSelectedImage((prev) => (prev === media.length - 1 ? 0 : prev + 1))}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                  type="button"
+                  aria-label="Foto siguiente"
+                  onClick={() => goTo(selectedImage + 1)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 bg-black/55 hover:bg-black/80 text-white p-2 rounded-full z-10"
                 >
-                  <HiChevronRight size={24} />
+                  <HiChevronRight size={22} />
                 </button>
+                <span className="absolute bottom-3 right-3 text-xs font-medium text-white bg-black/55 px-2 py-1 rounded-full">
+                  {selectedImage + 1} / {media.length}
+                </span>
               </>
+            )}
+
+            {mainDisplay?.color && (
+              <span className="absolute bottom-3 left-3 text-xs font-medium text-white bg-black/55 px-2.5 py-1 rounded-full">
+                {mainDisplay.color}
+              </span>
             )}
           </div>
 
-          {!colorImageUrl && media.length > 1 && (
+          {media.length > 1 && (
             <div className="flex gap-2 overflow-x-auto pb-1">
               {media.map((item, i) => (
                 <button
-                  key={i}
-                  onClick={() => setSelectedImage(i)}
+                  key={`${item.url}-${i}`}
+                  type="button"
+                  onClick={() => goTo(i)}
+                  title={item.color || (item.type === 'video' ? 'Video' : 'Foto')}
                   className={`relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 border-2 transition-colors ${
                     selectedImage === i ? 'border-primary-400' : 'border-surface-border'
                   }`}
@@ -351,14 +406,18 @@ const ProductDetail = () => {
                 </div>
               </div>
 
+              {selectionLine && (
+                <p className="text-sm text-ink">{selectionLine}</p>
+              )}
+              {!variantsReady() && (
+                <p className="text-xs text-ink-soft">Elegí {missingOptions().join(', ')} para continuar.</p>
+              )}
+
               <button
                 type="button"
                 onClick={() => {
-                  if (!variantsReady()) {
-                    alert('Seleccioná las opciones del producto (talle, medida y/o color)');
-                    return;
-                  }
-                  addToCart(product, qty, buildVariantLabel(), selectedColor);
+                  if (!guardVariants()) return;
+                  addToCart(product, qty, selectedTalla, selectedColor, selectedMedida);
                 }}
                 className="btn-primary w-full flex items-center justify-center gap-2 py-3"
               >
@@ -377,15 +436,17 @@ const ProductDetail = () => {
                   <span className="text-sm">Mercado Pago</span>
                 </button>
 
-                <a
-                  href={waLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!guardVariants()) return;
+                    window.open(waLink, '_blank', 'noopener,noreferrer');
+                  }}
                   className="flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe57] text-white font-bold px-4 py-3 rounded-lg transition-all"
                 >
                   <FaWhatsapp size={18} />
                   <span className="text-sm">WhatsApp</span>
-                </a>
+                </button>
               </div>
             </div>
           )}

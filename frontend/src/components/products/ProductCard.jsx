@@ -17,7 +17,10 @@ const ProductCard = ({ product }) => {
   const [toggleFavorite] = useToggleFavoriteMutation();
 
   const isFavorite = me?.favoritos?.includes(product._id);
-  const needsColor = (product.colores || []).some((c) => c.habilitado !== false);
+  const needsOptions =
+    (product.tallas?.habilitadas || []).length > 0 ||
+    (product.medidas?.habilitadas || []).length > 0 ||
+    (product.colores || []).some((c) => c.habilitado !== false);
   const image = productCover(product) || 'https://via.placeholder.com/400x400?text=Sin+imagen';
   const displayPrice = product.precioOferta || product.precio;
   const hasDiscount = product.precioOferta && product.precioOferta < product.precio;
@@ -32,7 +35,7 @@ const ProductCard = ({ product }) => {
 
   const handleAddToCart = (e) => {
     e.preventDefault();
-    if (needsColor) {
+    if (needsOptions) {
       navigate(`/insumos/${product._id}`);
       return;
     }

@@ -12,6 +12,14 @@ const saveToStorage = (items) => {
   localStorage.setItem('guestCart', JSON.stringify(items));
 };
 
+const sameLine = (item, productoId, talla, color, medida) => {
+  const id = item.producto?._id || item.producto;
+  return id === productoId
+    && (item.talla || null) === (talla || null)
+    && (item.color || null) === (color || null)
+    && (item.medida || null) === (medida || null);
+};
+
 const initialState = {
   items: loadFromStorage(),
   isOpen: false,
@@ -22,37 +30,31 @@ const cartSlice = createSlice({
   initialState,
   reducers: {
     addItem: (state, action) => {
-      const { producto, cantidad = 1, talla, color } = action.payload;
+      const { producto, cantidad = 1, talla, color, medida } = action.payload;
       const productoId = producto._id || producto;
-      const existing = state.items.find((i) => {
-        const itemProductoId = i.producto._id || i.producto;
-        return itemProductoId === productoId && i.talla === talla && i.color === color;
-      });
+      const existing = state.items.find((i) => sameLine(i, productoId, talla, color, medida));
       if (existing) {
         existing.cantidad += cantidad;
       } else {
-        state.items.push({ producto, cantidad, talla, color });
+        state.items.push({ producto, cantidad, talla: talla || null, color: color || null, medida: medida || null });
       }
       saveToStorage(state.items);
     },
     removeItem: (state, action) => {
       const payload = action.payload || {};
       const productoId = payload.productoId || action.payload;
-      const { talla, color } = payload;
+      const { talla, color, medida } = payload;
       state.items = state.items.filter((i) => {
         const id = i.producto?._id || i.producto;
         if (id !== productoId) return true;
-        if (talla === undefined && color === undefined) return false;
-        return !(i.talla === talla && i.color === color);
+        if (talla === undefined && color === undefined && medida === undefined) return false;
+        return !sameLine(i, productoId, talla, color, medida);
       });
       saveToStorage(state.items);
     },
     updateQuantity: (state, action) => {
-      const { productoId, cantidad, talla, color } = action.payload;
-      const item = state.items.find((i) => {
-        const id = i.producto?._id || i.producto;
-        return id === productoId && i.talla === talla && i.color === color;
-      });
+      const { productoId, cantidad, talla, color, medida } = action.payload;
+      const item = state.items.find((i) => sameLine(i, productoId, talla, color, medida));
       if (item) {
         if (cantidad <= 0) {
           state.items = state.items.filter((i) => i !== item);

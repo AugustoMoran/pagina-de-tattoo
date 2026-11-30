@@ -1,10 +1,11 @@
+import { variantDescription } from './productMedia';
+
 export const generateWhatsAppLink = (items, total, phone) => {
   const number = phone || import.meta.env.VITE_WHATSAPP_NUMBER || '5491100000000';
   const itemsList = items
     .map((i) => {
       const price = i.producto?.precioOferta || i.producto?.precio || i.precio;
-      const detail = i.descripcion
-        || [i.color && `Color: ${i.color}`, i.talla && `Variante: ${i.talla}`].filter(Boolean).join(' · ');
+      const detail = variantDescription(i);
       let itemText = `• ${i.producto?.nombre || i.nombre} x${i.cantidad}`;
       if (detail) itemText += `\n  ${detail}`;
       itemText += `\n  $${(price * i.cantidad).toFixed(2)}`;
@@ -23,8 +24,7 @@ export const generateOrderWhatsAppLink = (order, phone) => {
   const number = phone || import.meta.env.VITE_WHATSAPP_NUMBER || '5491137764237';
   const itemsList = (order.items || [])
     .map((item) => {
-      const detail = item.descripcion
-        || [item.color && `Color: ${item.color}`, item.talla && `Variante: ${item.talla}`].filter(Boolean).join(' · ');
+      const detail = variantDescription(item);
       return `• ${item.nombre} x${item.cantidad}${detail ? `\n  ${detail}` : ''}`;
     })
     .join('\n');

@@ -27,6 +27,9 @@ const Login = () => {
       const guestCart = guestItems.map((i) => ({
         producto: i.producto?._id || i.producto,
         cantidad: i.cantidad,
+        talla: i.talla || null,
+        medida: i.medida || null,
+        color: i.color || null,
       }));
       const result = await login({ ...form, guestCart }).unwrap();
       dispatch(setCredentials({ accessToken: result.accessToken, user: result.user }));

@@ -8,6 +8,7 @@ const orderItemSchema = new mongoose.Schema(
     cantidad: { type: Number, required: true, min: 1 },
     imagen: { type: String, default: '' },
     talla: { type: String, required: false, default: null },
+    medida: { type: String, required: false, default: null },
     color: { type: String, required: false, default: null },
     descripcion: { type: String, default: '' },
   },

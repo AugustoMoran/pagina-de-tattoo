@@ -15,17 +15,17 @@ export const cartApi = baseApi.injectEndpoints({
       invalidatesTags: ['Cart'],
     }),
     updateCartItem: builder.mutation({
-      query: ({ productoId, cantidad, talla, color }) => ({
+      query: ({ productoId, cantidad, talla, color, medida }) => ({
         url: `/cart/${productoId}`,
         method: 'PUT',
-        body: { cantidad, talla, color },
+        body: { cantidad, talla, color, medida },
       }),
       invalidatesTags: ['Cart'],
     }),
     removeFromCart: builder.mutation({
-      query: ({ productoId, talla, color }) => ({ 
-        url: `/cart/${productoId}?talla=${encodeURIComponent(talla || '')}&color=${encodeURIComponent(color || '')}`, 
-        method: 'DELETE' 
+      query: ({ productoId, talla, color, medida }) => ({
+        url: `/cart/${productoId}?talla=${encodeURIComponent(talla || '')}&color=${encodeURIComponent(color || '')}&medida=${encodeURIComponent(medida || '')}`,
+        method: 'DELETE',
       }),
       invalidatesTags: ['Cart'],
     }),

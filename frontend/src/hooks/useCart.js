@@ -32,10 +32,10 @@ const useCart = () => {
   const [updateCartItemApi] = useUpdateCartItemMutation();
   const [clearCartApi] = useClearCartMutation();
 
-  const handleAddToCart = async (producto, cantidad = 1, talla, color) => {
+  const handleAddToCart = async (producto, cantidad = 1, talla, color, medida) => {
     if (user) {
       try {
-        const result = await addToCartApi({ productoId: producto._id, cantidad, talla, color }).unwrap();
+        const result = await addToCartApi({ productoId: producto._id, cantidad, talla, color, medida }).unwrap();
         if (result?.items) dispatch(setItems(result.items));
         toast.success('Agregado al carrito', { duration: 1500 });
       } catch (err) {
@@ -43,39 +43,39 @@ const useCart = () => {
         return;
       }
     } else {
-      dispatch(addItem({ producto, cantidad, talla, color }));
+      dispatch(addItem({ producto, cantidad, talla, color, medida }));
       toast.success('Agregado al carrito', { duration: 1500 });
     }
   };
 
-  const handleRemove = async (productoId, talla, color) => {
+  const handleRemove = async (productoId, talla, color, medida) => {
     if (user) {
       try {
-        const result = await removeFromCartApi({ productoId, talla, color }).unwrap();
+        const result = await removeFromCartApi({ productoId, talla, color, medida }).unwrap();
         if (result?.items) dispatch(setItems(result.items));
       } catch {
-        dispatch(removeItem({ productoId, talla, color }));
+        dispatch(removeItem({ productoId, talla, color, medida }));
       }
     } else {
-      dispatch(removeItem({ productoId, talla, color }));
+      dispatch(removeItem({ productoId, talla, color, medida }));
     }
   };
 
-  const handleUpdate = async (productoId, cantidad, talla, color) => {
+  const handleUpdate = async (productoId, cantidad, talla, color, medida) => {
     if (user) {
       try {
         if (cantidad <= 0) {
-          const result = await removeFromCartApi({ productoId, talla, color }).unwrap();
+          const result = await removeFromCartApi({ productoId, talla, color, medida }).unwrap();
           if (result?.items) dispatch(setItems(result.items));
         } else {
-          const result = await updateCartItemApi({ productoId, cantidad, talla, color }).unwrap();
+          const result = await updateCartItemApi({ productoId, cantidad, talla, color, medida }).unwrap();
           if (result?.items) dispatch(setItems(result.items));
         }
       } catch {
-        dispatch(updateQuantity({ productoId, cantidad, talla, color }));
+        dispatch(updateQuantity({ productoId, cantidad, talla, color, medida }));
       }
     } else {
-      dispatch(updateQuantity({ productoId, cantidad, talla, color }));
+      dispatch(updateQuantity({ productoId, cantidad, talla, color, medida }));
     }
   };
 

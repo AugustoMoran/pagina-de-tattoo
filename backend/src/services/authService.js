@@ -57,13 +57,25 @@ const mergeGuestCart = async (userId, guestItems) => {
   }
 
   for (const guestItem of guestItems) {
+    const talla = guestItem.talla || null;
+    const color = guestItem.color || null;
+    const medida = guestItem.medida || null;
     const existing = cart.items.find(
-      (i) => i.producto.toString() === guestItem.producto
+      (i) => i.producto.toString() === String(guestItem.producto)
+        && (i.talla || null) === talla
+        && (i.color || null) === color
+        && (i.medida || null) === medida
     );
     if (existing) {
       existing.cantidad += guestItem.cantidad;
     } else {
-      cart.items.push({ producto: guestItem.producto, cantidad: guestItem.cantidad });
+      cart.items.push({
+        producto: guestItem.producto,
+        cantidad: guestItem.cantidad,
+        talla,
+        color,
+        medida,
+      });
     }
   }
   await cart.save();

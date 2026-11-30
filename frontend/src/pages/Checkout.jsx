@@ -45,6 +45,7 @@ const Checkout = () => {
     producto: i.producto?._id || i.producto,
     cantidad: i.cantidad,
     talla: i.talla || null,
+    medida: i.medida || null,
     color: i.color || null,
   }));
 
@@ -193,7 +194,7 @@ const Checkout = () => {
                 const nombre = item.producto?.nombre || '';
                 const detalle = variantDescription(item);
                 const imagen = productCover(item.producto, item.color);
-                const key = `${item.producto?._id || item.producto}-${item.talla || ''}-${item.color || ''}`;
+                const key = `${item.producto?._id || item.producto}-${item.talla || ''}-${item.medida || ''}-${item.color || ''}`;
                 return (
                   <li key={key} className="py-2 flex items-center gap-2 text-sm">
                     <div className="w-10 h-10 rounded-lg overflow-hidden bg-pearl flex-shrink-0">

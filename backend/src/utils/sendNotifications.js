@@ -4,7 +4,7 @@ const formatOrderItems = (items) => {
   return items
     .map((i) => {
       const detail = i.descripcion
-        || [i.color && `Color: ${i.color}`, i.talla && `Variante: ${i.talla}`].filter(Boolean).join(' · ');
+        || [i.color && `Color: ${i.color}`, i.talla && `Talle: ${i.talla}`, i.medida && `Medida: ${i.medida}`].filter(Boolean).join(' · ');
       return `- ${i.nombre} x${i.cantidad}${detail ? ` (${detail})` : ''} = $${(i.precio * i.cantidad).toFixed(2)}`;
     })
     .join('\n');
