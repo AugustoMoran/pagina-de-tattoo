@@ -32,7 +32,11 @@ const Login = () => {
         color: i.color || null,
       }));
       const result = await login({ ...form, guestCart }).unwrap();
-      dispatch(setCredentials({ accessToken: result.accessToken, user: result.user }));
+      dispatch(setCredentials({
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken,
+        user: result.user,
+      }));
 
       if (guestCart.length > 0) {
         await syncCart(guestCart).unwrap().catch(() => {});

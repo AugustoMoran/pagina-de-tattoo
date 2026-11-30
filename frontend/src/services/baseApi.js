@@ -19,30 +19,49 @@ const baseQuery = fetchBaseQuery({
   },
 });
 
+let refreshPromise = null;
+
+const requestUrl = (args) => (typeof args === 'string' ? args : args?.url || '');
+
 const baseQueryWithReauth = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
 
-  if (result.error?.status === 401) {
-    // Try to refresh on any 401 (expired token, missing token, etc.)
-    const refreshResult = await baseQuery(
-      { url: '/auth/refresh', method: 'POST' },
+  if (result.error?.status !== 401) return result;
+
+  const url = requestUrl(args);
+  if (url.includes('/auth/login') || url.includes('/auth/register') || url.includes('/auth/refresh')) {
+    return result;
+  }
+
+  if (!refreshPromise) {
+    const refreshToken = api.getState().auth.refreshToken;
+    refreshPromise = baseQuery(
+      {
+        url: '/auth/refresh',
+        method: 'POST',
+        body: refreshToken ? { refreshToken } : {},
+      },
       api,
       extraOptions
-    );
+    ).finally(() => {
+      refreshPromise = null;
+    });
+  }
 
-    if (refreshResult.data?.accessToken) {
-      const state = api.getState();
-      api.dispatch(
-        setCredentials({
-          accessToken: refreshResult.data.accessToken,
-          user: state.auth.user,
-        })
-      );
-      // Retry original request with new token
-      result = await baseQuery(args, api, extraOptions);
-    } else {
-      api.dispatch(logout());
-    }
+  const refreshResult = await refreshPromise;
+
+  if (refreshResult.data?.accessToken) {
+    const state = api.getState();
+    api.dispatch(
+      setCredentials({
+        accessToken: refreshResult.data.accessToken,
+        refreshToken: refreshResult.data.refreshToken || state.auth.refreshToken,
+        user: state.auth.user,
+      })
+    );
+    result = await baseQuery(args, api, extraOptions);
+  } else {
+    api.dispatch(logout());
   }
 
   return result;

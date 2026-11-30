@@ -10,11 +10,12 @@ const useAuth = () => {
   const navigate = useNavigate();
   const user = useSelector(selectCurrentUser);
   const isAdmin = useSelector(selectIsAdmin);
+  const refreshToken = useSelector((state) => state.auth.refreshToken);
   const [logoutApi] = useLogoutMutation();
 
   const handleLogout = async () => {
     try {
-      await logoutApi().unwrap();
+      await logoutApi(refreshToken).unwrap();
     } catch (_) {}
     dispatch(logoutAction());
     dispatch(clearGuestCart());

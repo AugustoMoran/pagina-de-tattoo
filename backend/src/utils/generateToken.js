@@ -16,36 +16,33 @@ const generateRefreshToken = async (userId) => {
   return token;
 };
 
-const setRefreshTokenCookie = (res, token) => {
-  // SameSite='None' required for cross-domain (frontend on Vercel, backend on Fly.io)
-  // This is secure because Secure=true + httpOnly=true prevents CSRF/XSS
-  res.cookie('refreshToken', token, {
-    httpOnly: true, // ✅ Seguro contra XSS - JavaScript no puede acceder
-    secure: true, // ✅ HTTPS only (always, for cross-domain cookies)
-    sameSite: 'None', // 🌐 REQUIRED for cross-domain (Vercel ↔ Fly.io)
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+const cookieOptions = (maxAge) => {
+  const prod = process.env.NODE_ENV === 'production';
+  return {
+    httpOnly: true,
+    secure: prod,
+    sameSite: prod ? 'none' : 'lax',
     path: '/',
-  });
+    maxAge,
+  };
+};
+
+const setRefreshTokenCookie = (res, token) => {
+  res.cookie('refreshToken', token, cookieOptions(7 * 24 * 60 * 60 * 1000));
 };
 
 const setAccessTokenCookie = (res, token) => {
-  // SameSite='None' required for cross-domain (frontend on Vercel, backend on Fly.io)
-  // This is secure because Secure=true + httpOnly=true prevents CSRF/XSS
-  res.cookie('accessToken', token, {
-    httpOnly: true, // ✅ Seguro contra XSS - JavaScript no puede acceder
-    secure: true, // ✅ HTTPS only (always, for cross-domain cookies)
-    sameSite: 'None', // 🌐 REQUIRED for cross-domain (Vercel ↔ Fly.io)
-    maxAge: 15 * 60 * 1000, // 15 minutes
-    path: '/',
-  });
+  res.cookie('accessToken', token, cookieOptions(15 * 60 * 1000));
 };
 
 const clearRefreshTokenCookie = (res) => {
-  res.clearCookie('refreshToken', { path: '/' });
+  const { maxAge, ...options } = cookieOptions();
+  res.clearCookie('refreshToken', options);
 };
 
 const clearAccessTokenCookie = (res) => {
-  res.clearCookie('accessToken', { path: '/' });
+  const { maxAge, ...options } = cookieOptions();
+  res.clearCookie('accessToken', options);
 };
 
 module.exports = {

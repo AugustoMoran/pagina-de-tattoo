@@ -18,6 +18,7 @@ const register = async (req, res, next) => {
 
     res.status(201).json({
       accessToken,
+      refreshToken,
       user: {
         _id: user._id,
         nombre: user.nombre,
@@ -48,6 +49,7 @@ const login = async (req, res, next) => {
 
     res.json({
       accessToken,
+      refreshToken,
       user: {
         _id: user._id,
         nombre: user.nombre,
@@ -63,7 +65,7 @@ const login = async (req, res, next) => {
 
 const refresh = async (req, res, next) => {
   try {
-    const oldToken = req.cookies.refreshToken;
+    const oldToken = req.cookies.refreshToken || req.body?.refreshToken;
     if (!oldToken) {
       return res.status(401).json({ message: 'Refresh token no encontrado.' });
     }
@@ -72,7 +74,7 @@ const refresh = async (req, res, next) => {
     setAccessTokenCookie(res, accessToken);
     setRefreshTokenCookie(res, refreshToken);
 
-    res.json({ accessToken });
+    res.json({ accessToken, refreshToken });
   } catch (error) {
     next(error);
   }
@@ -80,7 +82,7 @@ const refresh = async (req, res, next) => {
 
 const logout = async (req, res, next) => {
   try {
-    const token = req.cookies.refreshToken;
+    const token = req.cookies.refreshToken || req.body?.refreshToken;
     await authService.logout(token, res);
     clearAccessTokenCookie(res);
     clearRefreshTokenCookie(res);

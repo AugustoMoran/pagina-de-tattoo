@@ -9,7 +9,11 @@ export const authApi = baseApi.injectEndpoints({
       query: (data) => ({ url: '/auth/login', method: 'POST', body: data }),
     }),
     logout: builder.mutation({
-      query: () => ({ url: '/auth/logout', method: 'POST' }),
+      query: (refreshToken) => ({
+        url: '/auth/logout',
+        method: 'POST',
+        body: refreshToken ? { refreshToken } : {},
+      }),
     }),
     getMe: builder.query({
       query: () => '/auth/me',
