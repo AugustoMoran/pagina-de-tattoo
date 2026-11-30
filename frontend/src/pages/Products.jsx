@@ -27,6 +27,17 @@ const Products = () => {
   const [allProducts, setAllProducts] = useState([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  useEffect(() => {
+    if (!filtersOpen) return undefined;
+    const narrow = window.matchMedia('(max-width: 767px)');
+    if (!narrow.matches) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [filtersOpen]);
+
   // Solo permitir valores válidos para filtros
   const categoria = searchParams.get('categoria') || '';
   const search = searchParams.get('search') || '';
@@ -136,19 +147,86 @@ const Products = () => {
     setSearchParams(params);
   };
 
+  const chooseFilter = (key, value) => {
+    updateFilter(key, value);
+    if (window.matchMedia('(max-width: 767px)').matches) setFiltersOpen(false);
+  };
+
+  const filtersActive = Boolean(categoria) || sort !== 'newest';
+
+  const filterPanel = (
+    <div className="space-y-6">
+      <div>
+        <h3 className="font-display font-semibold text-sm mb-3">Ordenar por</h3>
+        <div className="space-y-1">
+          {SORT_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              onClick={() => chooseFilter('sort', opt.value)}
+              className={`w-full text-left px-3 py-2.5 md:py-2 rounded-xl text-sm transition-colors ${
+                sort === opt.value ? 'bg-primary-400 text-white font-semibold' : 'hover:bg-white/5 text-ink-soft'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {visibleCategories.length > 0 && (
+        <div>
+          <h3 className="font-display font-semibold text-sm mb-3">Categoría</h3>
+          <div className="space-y-1">
+            <button
+              onClick={() => chooseFilter('categoria', '')}
+              className={`w-full text-left px-3 py-2.5 md:py-2 rounded-xl text-sm transition-colors ${
+                !categoria ? 'bg-primary-400 text-white font-semibold' : 'hover:bg-white/5 text-ink-soft'
+              }`}
+            >
+              Todas
+            </button>
+            {visibleCategories.map((cat) => (
+              <button
+                key={cat._id}
+                onClick={() => chooseFilter('categoria', cat._id)}
+                className={`w-full text-left px-3 py-2.5 md:py-2 rounded-xl text-sm transition-colors ${
+                  categoria === cat._id ? 'bg-primary-400 text-white font-semibold' : 'hover:bg-white/5 text-ink-soft'
+                }`}
+              >
+                {cat.nombre}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {(categoria || search) && (
+        <button
+          onClick={() => {
+            setSearchParams({});
+            setFiltersOpen(false);
+          }}
+          className="w-full flex items-center gap-2 text-red-400 text-sm hover:text-red-300"
+        >
+          <HiX size={14} /> Limpiar filtros
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <div>
       <HeroCarousel onlyApi />
-      <div className="page-wrap py-10">
+      <div className="page-wrap py-6 md:py-10">
       <SEO 
         title={`${pageTitle} | MDFK Tattoo`}
         description={`Insumos y productos del estudio MDFK Tattoo: ${pageTitle.toLowerCase()}.`}
         schemaData={breadcrumbSchema}
       />
-      <div className="flex items-center justify-between mb-8">
-        <div>
+      <div className="flex items-start justify-between gap-3 mb-6 md:mb-8">
+        <div className="min-w-0">
           <p className="section-kicker mb-1">Tienda</p>
-          <h1 className="section-title">
+          <h1 className="section-title break-words">
             {search ? `Resultados para “${search}”` : pageTitle}
           </h1>
           {data && (
@@ -156,71 +234,41 @@ const Products = () => {
           )}
         </div>
         <button
-          onClick={() => setFiltersOpen(!filtersOpen)}
-          className="md:hidden flex items-center gap-2 btn-secondary text-sm"
+          onClick={() => setFiltersOpen(true)}
+          className="md:hidden shrink-0 mt-1 inline-flex items-center gap-1.5 rounded-lg border border-surface-border px-3 py-2 text-sm font-semibold text-ink"
         >
           <HiAdjustments size={16} />
           Filtros
+          {filtersActive && <span className="h-1.5 w-1.5 rounded-full bg-primary-400" />}
         </button>
       </div>
 
-      <div className="flex gap-8">
-        <aside className={`w-56 flex-shrink-0 ${filtersOpen ? 'block' : 'hidden md:block'}`}>
-          <div className="card p-5 sticky top-24 space-y-6">
-            <div>
-              <h3 className="font-display font-semibold text-sm mb-3">Ordenar por</h3>
-              <div className="space-y-1">
-                {SORT_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    onClick={() => updateFilter('sort', opt.value)}
-                    className={`w-full text-left px-3 py-2 rounded-xl text-sm transition-colors ${
-                      sort === opt.value ? 'bg-primary-400 text-white font-semibold' : 'hover:bg-white/5 text-ink-soft'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {visibleCategories.length > 0 && (
-              <div>
-                <h3 className="font-display font-semibold text-sm mb-3">Categoría</h3>
-                <div className="space-y-1">
-                  <button
-                    onClick={() => updateFilter('categoria', '')}
-                    className={`w-full text-left px-3 py-2 rounded-xl text-sm transition-colors ${
-                      !categoria ? 'bg-primary-400 text-white font-semibold' : 'hover:bg-white/5 text-ink-soft'
-                    }`}
-                  >
-                    Todas
-                  </button>
-                  {visibleCategories.map((cat) => (
-                    <button
-                      key={cat._id}
-                      onClick={() => updateFilter('categoria', cat._id)}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-sm transition-colors ${
-                        categoria === cat._id ? 'bg-primary-400 text-white font-semibold' : 'hover:bg-white/5 text-ink-soft'
-                      }`}
-                    >
-                      {cat.nombre}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {(categoria || search) && (
-              <button
-                onClick={() => {
-                  setSearchParams({});
-                }}
-                className="w-full flex items-center gap-2 text-red-400 text-sm hover:text-red-300"
-              >
-                <HiX size={14} /> Limpiar filtros
+      {filtersOpen && (
+        <div className="md:hidden fixed inset-0 z-[60]">
+          <button
+            type="button"
+            aria-label="Cerrar filtros"
+            className="absolute inset-0 bg-black/60"
+            onClick={() => setFiltersOpen(false)}
+          />
+          <div className="absolute inset-x-0 bottom-0 max-h-[min(85vh,40rem)] overflow-y-auto rounded-t-3xl border-t border-surface-border bg-surface pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-border bg-surface px-5 pb-3 pt-4">
+              <h2 className="font-display text-lg font-semibold text-ink">Filtros</h2>
+              <button type="button" onClick={() => setFiltersOpen(false)} className="icon-btn" aria-label="Cerrar">
+                <HiX size={20} />
               </button>
-            )}
+            </div>
+            <div className="px-5 py-5">
+              {filterPanel}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="flex gap-8">
+        <aside className="hidden md:block w-56 flex-shrink-0">
+          <div className="card p-5 sticky top-24">
+            {filterPanel}
           </div>
         </aside>
 
