@@ -11,9 +11,10 @@ const HERO_IMG =
   'https://images.unsplash.com/photo-1611501275019-9b5cda994e8d?auto=format&fit=crop&w=1920&q=80';
 
 const Home = () => {
-  const { data: settings } = useGetSettingsQuery();
+  const { data: settings, isSuccess, isError } = useGetSettingsQuery();
   const { data: portfolio = [] } = useGetPortfolioQuery({ destacado: 'true' });
-  const heroImg = settings?.heroImagen || HERO_IMG;
+  // No mostrar la foto de stock mientras llega la del admin: solo si no hay una cargada.
+  const heroImg = settings?.heroImagen || ((isSuccess || isError) ? HERO_IMG : null);
   const { data: productsData } = useGetProductsQuery({ limit: 4, sort: 'newest', linea: 'insumo' });
   const { data: shopData } = useGetProductsQuery({ limit: 4, sort: 'newest', linea: 'producto' });
   const featured = portfolio.length ? portfolio.slice(0, 8) : [];
@@ -45,12 +46,14 @@ const Home = () => {
       />
 
       {/* Hero — full-bleed, brand first */}
-      <section className="relative min-h-[88vh] flex items-end overflow-hidden">
-        <img
-          src={heroImg}
-          alt="MDFK Tattoo estudio"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
+      <section className="relative min-h-[88vh] flex items-end overflow-hidden bg-pearl">
+        {heroImg && (
+          <img
+            src={heroImg}
+            alt="MDFK Tattoo estudio"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-pearl via-pearl/70 to-black/40" />
         <div className="relative page-wrap pb-16 pt-32 w-full animate-slide-up">
           <Logo className="h-16 w-16 sm:h-[4.5rem] sm:w-[4.5rem] rounded-md mb-5 shadow-[0_0_0_1px_rgba(186,214,206,0.16),0_16px_40px_rgba(0,0,0,0.45)]" />
