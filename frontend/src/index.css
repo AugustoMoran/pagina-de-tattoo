@@ -414,7 +414,7 @@
 
 @media (pointer: fine) {
   html {
-    cursor: url("/cursors/coil.png") 35 88, auto;
+    cursor: url("/cursors/coil.png") 8 2, auto;
   }
 
   a[href],
@@ -426,7 +426,7 @@
   .cursor-pointer,
   .intro-splash,
   .intro-skip {
-    cursor: url("/cursors/coil-ink.png") 35 88, pointer;
+    cursor: url("/cursors/coil-ink.png") 8 2, pointer;
   }
 
   input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
