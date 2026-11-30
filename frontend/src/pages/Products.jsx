@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useLocation } from 'react-router-dom';
 import { useGetProductsQuery, useGetCategoriesQuery } from '../services/productsApi';
 import ProductCard from '../components/products/ProductCard';
 import HeroCarousel from '../components/ui/HeroCarousel';
@@ -20,6 +20,8 @@ const Products = () => {
     window.scrollTo(0, 0);
   }, []);
 
+  const location = useLocation();
+  const isProductos = location.pathname.startsWith('/productos');
   const [searchParams, setSearchParams] = useSearchParams();
   const [page, setPage] = useState(1);
   const [allProducts, setAllProducts] = useState([]);
@@ -30,8 +32,9 @@ const Products = () => {
   const search = searchParams.get('search') || '';
   const sort = ['newest','popular','price-asc','price-desc'].includes(searchParams.get('sort')) ? searchParams.get('sort') : 'newest';
 
+  const linea = search ? undefined : (isProductos ? 'producto' : 'insumo');
   const { data, isFetching } = useGetProductsQuery(
-    { page, limit: 12, categoria, search, sort },
+    { page, limit: 12, categoria, search, sort, linea },
     {
       selectFromResult: ({ data, isFetching }) => ({ data, isFetching }),
     }
@@ -41,24 +44,25 @@ const Products = () => {
 
 
   // Referencia para filtros previos
-  const filtersRef = React.useRef({ categoria, search, sort });
+  const filtersRef = React.useRef({ categoria, search, sort, linea });
 
   // Resetear productos y página al cambiar filtros
   React.useEffect(() => {
     setPage(1);
     setAllProducts([]);
-    filtersRef.current = { categoria, search, sort };
-  }, [categoria, search, sort]);
+    filtersRef.current = { categoria, search, sort, linea };
+  }, [categoria, search, sort, linea]);
 
   // Acumular productos solo si los filtros no cambiaron
   React.useEffect(() => {
     if (!data?.products) return;
-    const filtrosActuales = { categoria, search, sort };
+    const filtrosActuales = { categoria, search, sort, linea };
     const filtrosPrevios = filtersRef.current;
     if (
       filtrosPrevios.categoria !== categoria ||
       filtrosPrevios.search !== search ||
       filtrosPrevios.sort !== sort ||
+      filtrosPrevios.linea !== linea ||
       page === 1
     ) {
       setAllProducts(data.products);
@@ -80,10 +84,16 @@ const Products = () => {
 
   const sentinelRef = useInfiniteScroll({ onVisible: loadMore, hasMore, loading: isFetching });
 
+  const lineCategories = categories.filter((cat) =>
+    isProductos ? cat.linea === 'producto' : cat.linea !== 'producto'
+  );
+  const visibleCategories = search ? categories : lineCategories;
   const currentCategory = categories.find(c => c._id === categoria);
-  const pageTitle = search 
-    ? `Búsqueda: ${search}` 
-    : (currentCategory ? currentCategory.nombre : 'Todos los insumos');
+  const pageTitle = search
+    ? `Búsqueda: ${search}`
+    : (currentCategory ? currentCategory.nombre : (isProductos ? 'Todos los productos' : 'Todos los insumos'));
+  const countLabel = search ? 'resultados' : (isProductos ? 'productos' : 'insumos');
+  const catalogPath = isProductos ? '/productos' : '/insumos';
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -98,8 +108,8 @@ const Products = () => {
       {
         "@type": "ListItem",
         "position": 2,
-        "name": "Insumos",
-        "item": "http://localhost:5173/insumos"
+        "name": isProductos ? "Productos" : "Insumos",
+        "item": `http://localhost:5173${catalogPath}`
       }
     ]
   };
@@ -109,7 +119,7 @@ const Products = () => {
       "@type": "ListItem",
       "position": 3,
       "name": currentCategory.nombre,
-      "item": `http://localhost:5173/insumos?categoria=${currentCategory._id}`
+      "item": `http://localhost:5173${catalogPath}?categoria=${currentCategory._id}`
     });
   }
 
@@ -142,7 +152,7 @@ const Products = () => {
             {search ? `Resultados para “${search}”` : pageTitle}
           </h1>
           {data && (
-            <p className="text-sm text-ink-soft mt-1.5">{data.total} insumos</p>
+            <p className="text-sm text-ink-soft mt-1.5">{data.total} {countLabel}</p>
           )}
         </div>
         <button
@@ -174,7 +184,7 @@ const Products = () => {
               </div>
             </div>
 
-            {categories.length > 0 && (
+            {visibleCategories.length > 0 && (
               <div>
                 <h3 className="font-display font-semibold text-sm mb-3">Categoría</h3>
                 <div className="space-y-1">
@@ -186,7 +196,7 @@ const Products = () => {
                   >
                     Todas
                   </button>
-                  {categories.map((cat) => (
+                  {visibleCategories.map((cat) => (
                     <button
                       key={cat._id}
                       onClick={() => updateFilter('categoria', cat._id)}

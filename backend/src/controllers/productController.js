@@ -2,8 +2,8 @@ const productService = require('../services/productService');
 
 const getProducts = async (req, res, next) => {
   try {
-    const { page, limit, categoria, search, sort, sinStock, sugerirEnTurno } = req.query;
-    const data = await productService.getProducts({ page, limit, categoria, search, sort, sinStock, sugerirEnTurno });
+    const { page, limit, categoria, search, sort, sinStock, sugerirEnTurno, linea } = req.query;
+    const data = await productService.getProducts({ page, limit, categoria, search, sort, sinStock, sugerirEnTurno, linea });
     res.json(data);
   } catch (error) {
     next(error);

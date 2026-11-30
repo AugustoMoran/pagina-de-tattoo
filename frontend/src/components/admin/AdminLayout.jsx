@@ -27,7 +27,7 @@ const NAV_ITEMS = [
   { to: '/admin/agenda', label: 'Agenda', icon: HiOutlineClock },
   { to: '/admin/artistas', label: 'Artistas', icon: HiOutlineUserGroup },
   { to: '/admin/portfolio', label: 'Portfolio', icon: HiOutlineColorSwatch },
-  { to: '/admin/productos', label: 'Insumos', icon: HiOutlineCube },
+  { to: '/admin/productos', label: 'Catálogo', icon: HiOutlineCube },
   { to: '/admin/categorias', label: 'Categorías', icon: HiOutlineTag },
   { to: '/admin/ordenes', label: 'Pedidos', icon: HiOutlineClipboardList },
   { to: '/admin/cupones', label: 'Cupones', icon: HiOutlineTicket },

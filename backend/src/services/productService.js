@@ -2,7 +2,25 @@ const Product = require('../models/Product');
 const Category = require('../models/Category');
 const { cloudinary } = require('../config/cloudinary');
 
-const getProducts = async ({ page = 1, limit = 12, categoria, search, sort, sinStock, sugerirEnTurno }) => {
+const productoCategoryIds = () => Category.find({ linea: 'producto' }).distinct('_id');
+
+const applyLinea = async (query, linea, cleanCategoria) => {
+  if (linea !== 'insumo' && linea !== 'producto') return;
+  const productoIds = await productoCategoryIds();
+  const isProductoCategory = productoIds.some((id) => String(id) === cleanCategoria);
+  const hasCategory = cleanCategoria && !['', 'todas', 'null', 'undefined'].includes(cleanCategoria);
+
+  if (hasCategory) {
+    if ((linea === 'producto' && !isProductoCategory) || (linea === 'insumo' && isProductoCategory)) {
+      query.categoria = { $in: [] };
+    }
+    return;
+  }
+
+  query.categoria = linea === 'producto' ? { $in: productoIds } : { $nin: productoIds };
+};
+
+const getProducts = async ({ page = 1, limit = 12, categoria, search, sort, sinStock, sugerirEnTurno, linea }) => {
 
   // --- Validación y limpieza de parámetros ---
   let cleanPage = parseInt(page) || 1;
@@ -22,6 +40,9 @@ const getProducts = async ({ page = 1, limit = 12, categoria, search, sort, sinS
     query.$text = { $search: cleanSearch };
   }
   const onlySuggested = sugerirEnTurno === 'true' || sugerirEnTurno === true;
+  const cleanLinea = onlySuggested ? 'insumo' : (linea === 'producto' || linea === 'insumo' ? linea : '');
+  await applyLinea(query, cleanLinea, cleanCategoria);
+
   if (onlySuggested) {
     query.sugerirEnTurno = true;
     query.stock = { $gt: 0 };
@@ -48,7 +69,7 @@ const getProducts = async ({ page = 1, limit = 12, categoria, search, sort, sinS
 
   const total = await Product.countDocuments(query);
   const products = await Product.find(query)
-    .populate('categoria', 'nombre')
+    .populate('categoria', 'nombre linea')
     .sort(sortBy)
     .skip((cleanPage - 1) * cleanLimit)
     .limit(cleanLimit)
@@ -63,7 +84,7 @@ const getProducts = async ({ page = 1, limit = 12, categoria, search, sort, sinS
 };
 
 const getProductById = async (id) => {
-  const product = await Product.findOne({ _id: id, isActive: true }).populate('categoria', 'nombre');
+  const product = await Product.findOne({ _id: id, isActive: true }).populate('categoria', 'nombre linea');
   if (!product) throw Object.assign(new Error('Producto no encontrado.'), { statusCode: 404 });
   return product;
 };
@@ -74,6 +95,7 @@ const getRelatedProducts = async (productId, categoriaId, limit = 4) => {
     categoria: categoriaId,
     isActive: true,
   })
+    .populate('categoria', 'nombre linea')
     .limit(limit)
     .lean();
 };
@@ -199,7 +221,8 @@ const getSuggestions = async (q, limit = 10) => {
       { tags: { $regex: query, $options: 'i' } },
     ],
   })
-    .select('_id nombre precio precioOferta imagenes')
+    .select('_id nombre precio precioOferta imagenes categoria')
+    .populate('categoria', 'nombre linea')
     .limit(limit)
     .lean();
   

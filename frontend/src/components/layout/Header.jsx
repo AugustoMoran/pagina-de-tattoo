@@ -15,6 +15,30 @@ import useCart from '../../hooks/useCart';
 import { toggleMenu, closeMenu } from '../../features/ui/uiSlice';
 import { useGetCategoriesQuery, useGetProductSuggestionsQuery } from '../../services/productsApi';
 import Logo from '../common/Logo';
+import { catalogItemPath } from '../../utils/productMedia';
+
+const CategoryLinks = ({ categories, onNavigate, itemClass }) => {
+  const groups = [
+    { label: 'Insumos', items: categories.filter((cat) => cat.linea !== 'producto'), base: '/insumos' },
+    { label: 'Productos', items: categories.filter((cat) => cat.linea === 'producto'), base: '/productos' },
+  ].filter((group) => group.items.length > 0);
+
+  return groups.map((group) => (
+    <div key={group.label}>
+      <p className="px-4 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-soft">{group.label}</p>
+      {group.items.map((cat) => (
+        <Link
+          key={cat._id}
+          to={`${group.base}?categoria=${cat._id}`}
+          onClick={onNavigate}
+          className={itemClass || 'block px-4 py-2.5 text-sm text-ink hover:bg-white/5 transition-colors'}
+        >
+          {cat.nombre}
+        </Link>
+      ))}
+    </div>
+  ));
+};
 
 const Header = () => {
   const dispatch = useDispatch();
@@ -66,7 +90,7 @@ const Header = () => {
   };
 
   const handleSuggestionClick = (product) => {
-    navigate(`/insumos/${product._id}`);
+    navigate(catalogItemPath(product));
     setSearch('');
     setShowSuggestions(false);
     dispatch(closeMenu());
@@ -77,7 +101,7 @@ const Header = () => {
     if (suggestions.length === 0) {
       return (
         <div className="absolute top-full left-0 right-0 mt-2 bg-surface border border-surface-border rounded-xl shadow-nav z-50 p-4 text-center text-sm text-ink-soft">
-          No se encontraron insumos
+          No se encontraron productos
         </div>
       );
     }
@@ -143,6 +167,7 @@ const Header = () => {
                 <Link to="/" className={navLink}>Inicio</Link>
                 <Link to="/trabajos" className={navLink}>Trabajos</Link>
                 <Link to="/insumos" className={navLink}>Insumos</Link>
+                <Link to="/productos" className={navLink}>Productos</Link>
                 <Link to="/turnos" className={navLink}>Turnos</Link>
                 {categories.length > 0 && (
                   <div className="relative" ref={catsRef}>
@@ -153,17 +178,8 @@ const Header = () => {
                       Categorías <HiChevronDown size={14} className={`transition-transform ${catsOpen ? 'rotate-180' : ''}`} />
                     </button>
                     {catsOpen && (
-                      <div className="absolute left-0 top-full mt-2 w-56 bg-surface rounded-xl shadow-nav border border-surface-border py-2 z-50">
-                        {categories.map((cat) => (
-                          <Link
-                            key={cat._id}
-                            to={`/insumos?categoria=${cat._id}`}
-                            onClick={() => setCatsOpen(false)}
-                            className="block px-4 py-2.5 text-sm text-ink hover:bg-white/5 transition-colors"
-                          >
-                            {cat.nombre}
-                          </Link>
-                        ))}
+                      <div className="absolute left-0 top-full mt-2 w-56 bg-surface rounded-xl shadow-nav border border-surface-border py-2 z-50 max-h-80 overflow-y-auto">
+                        <CategoryLinks categories={categories} onNavigate={() => setCatsOpen(false)} />
                       </div>
                     )}
                   </div>
@@ -183,7 +199,7 @@ const Header = () => {
                       setShowSuggestions(true);
                     }}
                     onFocus={() => setShowSuggestions(true)}
-                    placeholder="Buscar insumos..."
+                    placeholder="Buscar..."
                     className="w-full pl-10 pr-4 py-2 text-sm bg-surface text-ink rounded-lg border border-surface-border focus:outline-none focus:ring-2 focus:ring-primary-400/50 placeholder:text-ink-soft/50"
                   />
                 </div>
@@ -252,7 +268,7 @@ const Header = () => {
                   setShowSuggestions(true);
                 }}
                 onFocus={() => setShowSuggestions(true)}
-                placeholder="Buscar insumos..."
+                placeholder="Buscar..."
                 className="w-full pl-10 pr-4 py-2 text-sm bg-surface text-ink rounded-lg border border-surface-border focus:outline-none focus:ring-2 focus:ring-primary-400/50"
               />
               <SuggestionsList compact />
@@ -289,6 +305,7 @@ const Header = () => {
               ['/', 'Inicio'],
               ['/trabajos', 'Trabajos'],
               ['/insumos', 'Insumos'],
+              ['/productos', 'Productos'],
               ['/turnos', 'Reservar turno'],
             ].map(([to, label]) => (
               <Link
@@ -306,16 +323,11 @@ const Header = () => {
                 <p className="px-3 text-[11px] font-semibold text-ink-soft uppercase tracking-[0.16em] mb-1">
                   Categorías
                 </p>
-                {categories.map((cat) => (
-                  <Link
-                    key={cat._id}
-                    to={`/insumos?categoria=${cat._id}`}
-                    onClick={() => dispatch(closeMenu())}
-                    className="flex items-center px-3 py-2 rounded-lg hover:bg-white/5 text-sm transition-colors text-ink/80"
-                  >
-                    {cat.nombre}
-                  </Link>
-                ))}
+                <CategoryLinks
+                  categories={categories}
+                  onNavigate={() => dispatch(closeMenu())}
+                  itemClass="flex items-center px-3 py-2 rounded-lg hover:bg-white/5 text-sm transition-colors text-ink/80"
+                />
               </div>
             )}
           </div>

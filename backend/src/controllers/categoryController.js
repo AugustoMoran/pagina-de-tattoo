@@ -1,4 +1,12 @@
 const Category = require('../models/Category');
+
+const withLinea = (body = {}) => {
+  const data = { ...body };
+  if (data.linea !== undefined) {
+    data.linea = data.linea === 'producto' ? 'producto' : 'insumo';
+  }
+  return data;
+};
 const Product = require('../models/Product');
 const { cloudinary } = require('../config/cloudinary');
 
@@ -13,7 +21,7 @@ const getCategories = async (req, res, next) => {
 
 const createCategory = async (req, res, next) => {
   try {
-    const category = await Category.create(req.body);
+    const category = await Category.create(withLinea(req.body));
     res.status(201).json(category);
   } catch (error) {
     next(error);
@@ -22,7 +30,7 @@ const createCategory = async (req, res, next) => {
 
 const updateCategory = async (req, res, next) => {
   try {
-    const category = await Category.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const category = await Category.findByIdAndUpdate(req.params.id, withLinea(req.body), { new: true, runValidators: true });
     if (!category) return res.status(404).json({ message: 'Categoría no encontrada.' });
     res.json(category);
   } catch (error) {

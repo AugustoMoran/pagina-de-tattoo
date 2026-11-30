@@ -10,7 +10,7 @@ import ProductCard from '../components/products/ProductCard';
 import { HiOutlineHeart, HiHeart, HiOutlineShoppingCart, HiChevronLeft, HiOutlineFilm, HiChevronRight } from 'react-icons/hi';
 import { FaWhatsapp, FaCreditCard } from 'react-icons/fa';
 import { generateWhatsAppLink } from '../utils/generateWhatsAppLink';
-import { productCover, variantDescription } from '../utils/productMedia';
+import { productCover, variantDescription, catalogBase } from '../utils/productMedia';
 import SEO from '../components/common/SEO';
 import toast from 'react-hot-toast';
 
@@ -156,11 +156,13 @@ const ProductDetail = () => {
     return (
       <div className="page-wrap py-16 text-center text-ink-soft">
         <p className="font-display text-xl text-ink mb-4">Producto no encontrado.</p>
-        <Link to="/insumos" className="btn-primary mt-4 inline-block">Ver insumos</Link>
+        <Link to="/insumos" className="btn-primary mt-4 inline-block">Ver la tienda</Link>
       </div>
     );
   }
 
+  const listPath = catalogBase(product);
+  const listLabel = listPath === '/productos' ? 'Productos' : 'Insumos';
   const isFavorite = me?.favoritos?.includes(product._id);
   const displayPrice = product.precioOferta || product.precio;
   const hasDiscount = product.precioOferta && product.precioOferta < product.precio;
@@ -180,8 +182,8 @@ const ProductDetail = () => {
       />
 
       <div className="flex items-center gap-2 text-sm text-ink-soft mb-8">
-        <Link to="/insumos" className="flex items-center gap-1 hover:text-ink">
-          <HiChevronLeft size={16} /> Insumos
+        <Link to={listPath} className="flex items-center gap-1 hover:text-ink">
+          <HiChevronLeft size={16} /> {listLabel}
         </Link>
         <span>/</span>
         <span>{product.categoria?.nombre}</span>

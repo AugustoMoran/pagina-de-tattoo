@@ -5,8 +5,8 @@ const Category = require('../models/Category');
 
 router.get('/sitemap.xml', async (req, res) => {
   try {
-    const products = await Product.find({ isActive: true, deletedAt: null }).select('_id updatedAt');
-    const categories = await Category.find().select('_id');
+    const products = await Product.find({ isActive: true, deletedAt: null }).select('_id updatedAt').populate('categoria', 'linea');
+    const categories = await Category.find({ isActive: true }).select('_id linea');
 
     const baseUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, '');
 
@@ -17,6 +17,7 @@ router.get('/sitemap.xml', async (req, res) => {
       { path: '/', priority: '1.0', changefreq: 'daily' },
       { path: '/trabajos', priority: '0.9', changefreq: 'weekly' },
       { path: '/insumos', priority: '0.9', changefreq: 'daily' },
+      { path: '/productos', priority: '0.9', changefreq: 'daily' },
       { path: '/turnos', priority: '0.8', changefreq: 'weekly' },
     ];
 
@@ -32,7 +33,7 @@ router.get('/sitemap.xml', async (req, res) => {
     categories.forEach((cat) => {
       xml += `
         <url>
-          <loc>${baseUrl}/insumos?categoria=${cat._id}</loc>
+          <loc>${baseUrl}/${cat.linea === 'producto' ? 'productos' : 'insumos'}?categoria=${cat._id}</loc>
           <changefreq>weekly</changefreq>
           <priority>0.7</priority>
         </url>`;
@@ -41,7 +42,7 @@ router.get('/sitemap.xml', async (req, res) => {
     products.forEach((prod) => {
       xml += `
         <url>
-          <loc>${baseUrl}/insumos/${prod._id}</loc>
+          <loc>${baseUrl}/${prod.categoria?.linea === 'producto' ? 'productos' : 'insumos'}/${prod._id}</loc>
           <lastmod>${prod.updatedAt.toISOString().split('T')[0]}</lastmod>
           <changefreq>weekly</changefreq>
           <priority>0.6</priority>

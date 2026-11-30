@@ -36,7 +36,7 @@ const Checkout = () => {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center">
         <p className="text-ink-soft mb-4">Tu carrito está vacío.</p>
-        <button onClick={() => navigate('/productos')} className="btn-primary">Ver productos</button>
+        <button onClick={() => navigate('/insumos')} className="btn-primary">Ver insumos</button>
       </div>
     );
   }

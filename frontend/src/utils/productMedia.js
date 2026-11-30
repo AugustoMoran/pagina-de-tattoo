@@ -1,3 +1,10 @@
+export const catalogBase = (productOrLinea) => {
+  const linea = typeof productOrLinea === 'string' ? productOrLinea : productOrLinea?.categoria?.linea;
+  return linea === 'producto' ? '/productos' : '/insumos';
+};
+
+export const catalogItemPath = (product) => `${catalogBase(product)}/${product?._id || product?.id || ''}`;
+
 export const colorByName = (product, colorName) => {
   if (!colorName) return null;
   return (product?.colores || []).find((c) => c.nombre === colorName) || null;

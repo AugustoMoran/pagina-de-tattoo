@@ -14,7 +14,7 @@ export const generateWhatsAppLink = (items, total, phone) => {
     .join('\n');
 
   const message = encodeURIComponent(
-    `🛍️ *Pedido MDFK Tattoo — Insumos*\n\n${itemsList}\n\n*Total: $${Number(total).toLocaleString('es-AR')}*\n\nQuiero coordinar este pedido.`
+    `🛍️ *Pedido MDFK Tattoo*\n\n${itemsList}\n\n*Total: $${Number(total).toLocaleString('es-AR')}*\n\nQuiero coordinar este pedido.`
   );
 
   return `https://wa.me/${number}?text=${message}`;

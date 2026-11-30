@@ -55,7 +55,8 @@ function toOut(p) {
   const name = String(p.nombre || p.name || '').trim();
   const price = Number(p.precioOferta || p.precio || p.price || 0) || 0;
   const image = (p.imagenes && p.imagenes[0] && p.imagenes[0].url) || p.image || '';
-  return { id, name, price, image, url: id ? `/insumos/${id}` : '' };
+  const base = p.categoria?.linea === 'producto' ? 'productos' : 'insumos';
+  return { id, name, price, image, url: id ? `/${base}/${id}` : '' };
 }
 
 function buildDependencies() {
@@ -64,7 +65,7 @@ function buildDependencies() {
     if (!query || !String(query).trim()) {
       return Product.find({ isActive: true, deletedAt: null })
         .select('_id nombre descripcion precio precioOferta stock imagenes tags')
-        .populate('categoria', 'nombre')
+        .populate('categoria', 'nombre linea')
         .limit(limit)
         .lean();
     }
@@ -93,7 +94,7 @@ function buildDependencies() {
 
     let all = await Product.find({ isActive: true, deletedAt: null })
       .select('_id nombre descripcion precio precioOferta stock imagenes tags')
-      .populate('categoria', 'nombre')
+      .populate('categoria', 'nombre linea')
       .lean();
 
     const nameWords = [
@@ -124,12 +125,12 @@ function buildDependencies() {
   return {
     getProducts,
     getProductById: async (id) =>
-      Product.findOne({ _id: id, isActive: true, deletedAt: null }).populate('categoria', 'nombre').lean(),
+      Product.findOne({ _id: id, isActive: true, deletedAt: null }).populate('categoria', 'nombre linea').lean(),
     searchProductsSemantic: (q, o) => getProducts(q, o),
     getAvailableProducts: async (limit = 40) => {
       const products = await Product.find({ isActive: true, deletedAt: null })
         .select('_id nombre precio precioOferta stock tags')
-        .populate('categoria', 'nombre')
+        .populate('categoria', 'nombre linea')
         .limit(limit)
         .lean();
       return products.map((p) => ({
@@ -150,7 +151,7 @@ async function buildStudioContext() {
     PortfolioItem.distinct('estilo', { isActive: true, estilo: { $ne: '' } }),
     Product.find({ isActive: true, deletedAt: null })
       .select('nombre precio precioOferta stock tags categoria')
-      .populate('categoria', 'nombre')
+      .populate('categoria', 'nombre linea')
       .limit(40)
       .lean(),
     StudioSettings.getSettings(),
@@ -188,7 +189,7 @@ SEÑA TURNO: $${settings.montoSenia ?? 10000} (Mercado Pago o WhatsApp; queda pe
 SERVICIOS:
 - Tatuajes (varios estilos). Reserva en /turnos con seña.
 - Piercing convencional (nariz, oreja, etc.). Reserva turno.
-- Venta de insumos: piercing/joyería, aftercare, material, merch en /insumos.
+- Venta de insumos de tatuaje y piercing en /insumos. Otros productos (merch y lo que no es insumo) en /productos.
 - Portfolio de trabajos en /trabajos (${portfolioCount} piezas).
 
 NO afirmes que hacen procedimientos extremos (ej. tongue split / cortar lengua a la mitad, scarification, implants raros) salvo que el usuario solo pregunte y vos orientes a consultar por WhatsApp porque se evalúa caso por caso. Preferí honestidad: si no está claro, derivá a WhatsApp o turno.

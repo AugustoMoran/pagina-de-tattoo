@@ -7,7 +7,7 @@ import { useToggleFavoriteMutation, useGetMeQuery } from '../../services/authApi
 import { useSelector } from 'react-redux';
 import { selectCurrentUser } from '../../features/auth/authSlice';
 import toast from 'react-hot-toast';
-import { productCover } from '../../utils/productMedia';
+import { productCover, catalogItemPath } from '../../utils/productMedia';
 
 const ProductCard = ({ product }) => {
   const navigate = useNavigate();
@@ -36,14 +36,14 @@ const ProductCard = ({ product }) => {
   const handleAddToCart = (e) => {
     e.preventDefault();
     if (needsOptions) {
-      navigate(`/insumos/${product._id}`);
+      navigate(catalogItemPath(product));
       return;
     }
     addToCart(product, 1);
   };
 
   return (
-    <Link to={`/insumos/${product._id}`} className="group card flex flex-col h-full hover:-translate-y-0.5 hover:border-primary-400/40 transition-all duration-300">
+    <Link to={catalogItemPath(product)} className="group card flex flex-col h-full hover:-translate-y-0.5 hover:border-primary-400/40 transition-all duration-300">
       <div className="relative overflow-hidden aspect-square bg-pearl-dark">
         <img
           src={image}

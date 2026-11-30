@@ -18,7 +18,7 @@ const Turnos = () => {
   const { data: artists = [] } = useGetArtistsQuery();
   const { data: settings } = useGetSettingsQuery();
   const [createAppointment, { isLoading }] = useCreateAppointmentMutation();
-  const { data: suggestedData } = useGetProductsQuery({ sugerirEnTurno: true, limit: 24 });
+  const { data: suggestedData } = useGetProductsQuery({ sugerirEnTurno: true, linea: 'insumo', limit: 24 });
   const suggested = suggestedData?.products || [];
 
   const [artistaId, setArtistaId] = useState('');

@@ -9,7 +9,7 @@ import {
 import toast from 'react-hot-toast';
 import { HiOutlinePlus, HiOutlineTrash, HiOutlinePencil, HiX } from 'react-icons/hi';
 
-const EMPTY = { nombre: '', descripcion: '' };
+const EMPTY = { nombre: '', descripcion: '', linea: 'insumo' };
 
 const CategoriesAdmin = () => {
   const { data: categories = [], isLoading } = useGetCategoriesQuery();
@@ -40,7 +40,7 @@ const CategoriesAdmin = () => {
   };
 
   const handleEdit = (c) => {
-    setForm({ nombre: c.nombre, descripcion: c.descripcion || '' });
+    setForm({ nombre: c.nombre, descripcion: c.descripcion || '', linea: c.linea === 'producto' ? 'producto' : 'insumo' });
     setEditing(c._id);
     setShowForm(true);
   };
@@ -77,6 +77,14 @@ const CategoriesAdmin = () => {
               <label className="block text-sm font-medium mb-1">Descripción</label>
               <input type="text" value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} className="input-field" />
             </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Línea</label>
+              <select value={form.linea} onChange={(e) => setForm({ ...form, linea: e.target.value })} className="input-field">
+                <option value="insumo">Insumo</option>
+                <option value="producto">Producto</option>
+              </select>
+              <p className="text-xs text-ink-soft mt-1">Insumos quedan en la tienda de tatuaje. Productos, en la otra.</p>
+            </div>
             <div className="flex gap-3">
               <button type="submit" className="btn-primary">{editing ? 'Guardar' : 'Crear'}</button>
               <button type="button" onClick={() => setShowForm(false)} className="btn-secondary">Cancelar</button>
@@ -100,7 +108,10 @@ const CategoriesAdmin = () => {
             </div>
             <div className="flex-1 min-w-0">
               <p className="font-medium truncate">{c.nombre}</p>
-              {c.descripcion && <p className="text-xs text-ink-soft truncate">{c.descripcion}</p>}
+              <p className="text-xs text-ink-soft truncate">
+                {c.linea === 'producto' ? 'Producto' : 'Insumo'}
+                {c.descripcion ? ` · ${c.descripcion}` : ''}
+              </p>
             </div>
             <div className="flex gap-1">
               <button onClick={() => handleEdit(c)} className="p-1.5 rounded-lg hover:bg-white/5 text-ink-soft">

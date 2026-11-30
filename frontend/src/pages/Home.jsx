@@ -14,9 +14,11 @@ const Home = () => {
   const { data: settings } = useGetSettingsQuery();
   const { data: portfolio = [] } = useGetPortfolioQuery({ destacado: 'true' });
   const heroImg = settings?.heroImagen || HERO_IMG;
-  const { data: productsData } = useGetProductsQuery({ limit: 4, sort: 'newest' });
+  const { data: productsData } = useGetProductsQuery({ limit: 4, sort: 'newest', linea: 'insumo' });
+  const { data: shopData } = useGetProductsQuery({ limit: 4, sort: 'newest', linea: 'producto' });
   const featured = portfolio.length ? portfolio.slice(0, 8) : [];
   const products = productsData?.products || [];
+  const shopProducts = shopData?.products || [];
   const revealRef = useRef(null);
 
   useEffect(() => {
@@ -32,7 +34,7 @@ const Home = () => {
     );
     nodes.forEach((n) => io.observe(n));
     return () => io.disconnect();
-  }, [featured, products]);
+  }, [featured, products, shopProducts]);
 
   return (
     <div ref={revealRef}>
@@ -139,7 +141,7 @@ const Home = () => {
             <h2 className="section-title">Insumos del estudio</h2>
           </div>
           <Link to="/insumos" className="text-primary-400 hover:text-primary-300 text-sm font-semibold flex items-center gap-1">
-            Ver tienda <HiArrowRight size={16} />
+            Ver insumos <HiArrowRight size={16} />
           </Link>
         </div>
         {products.length === 0 ? (
@@ -152,6 +154,25 @@ const Home = () => {
           </div>
         )}
       </section>
+
+      {shopProducts.length > 0 && (
+        <section className="page-wrap pb-20" data-reveal style={{ opacity: 0 }}>
+          <div className="flex items-end justify-between mb-8">
+            <div>
+              <p className="section-kicker mb-1">Tienda</p>
+              <h2 className="section-title">Productos</h2>
+            </div>
+            <Link to="/productos" className="text-primary-400 hover:text-primary-300 text-sm font-semibold flex items-center gap-1">
+              Ver productos <HiArrowRight size={16} />
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {shopProducts.map((p) => (
+              <ProductCard key={p._id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };

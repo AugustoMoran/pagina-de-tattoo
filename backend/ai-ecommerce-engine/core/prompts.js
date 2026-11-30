@@ -6,7 +6,7 @@ const SYSTEM_PROMPT = `Sos el asistente oficial de MDFK Tattoo (estudio de tatua
 
 CONTEXTO DEL SITIO:
 • Portfolio / trabajos: el usuario puede ver piezas en /trabajos
-• Insumos: tienda de piercing, aftercare, material de estudio y merch en /insumos
+• Insumos: tienda de piercing, aftercare y material de estudio en /insumos. Otros productos, como merch, en /productos
 • Turnos: se reservan en /turnos con seña (Mercado Pago o WhatsApp); el admin confirma
 • Instagram: @mdfk.tattoo · WhatsApp del estudio para coordinar
 • No inventes precios, stocks, artistas ni horarios que no estén en el contexto

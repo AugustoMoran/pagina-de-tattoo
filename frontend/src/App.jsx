@@ -84,7 +84,7 @@ const App = () => (
         <Route path="/turnos/confirmacion" element={<TurnoConfirmacion />} />
         <Route path="/insumos" element={<Products />} />
         <Route path="/insumos/:id" element={<ProductDetail />} />
-        <Route path="/productos" element={<Navigate to="/insumos" replace />} />
+        <Route path="/productos" element={<Products />} />
         <Route path="/productos/:id" element={<ProductDetail />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/orden/confirmacion" element={<OrderConfirmation />} />

@@ -101,6 +101,7 @@ const ProductsAdmin = () => {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [filterCat, setFilterCat] = useState('');
+  const [filterLinea, setFilterLinea] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const suggestionsRef = useRef(null);
   const sinStock = searchParams.get('sinStock') === '1';
@@ -110,6 +111,7 @@ const ProductsAdmin = () => {
     limit: 12,
     search: search || undefined,
     categoria: filterCat || undefined,
+    linea: filterLinea || undefined,
     sinStock: sinStock || undefined,
   });
   const { data: categories = [] } = useGetCategoriesQuery();
@@ -502,7 +504,7 @@ const ProductsAdmin = () => {
   return (
     <AdminLayout>
       <div className="flex items-center justify-between mb-4">
-        <h1 className="font-display text-2xl font-bold">Insumos / Productos</h1>
+        <h1 className="font-display text-2xl font-bold">Catálogo</h1>
         <button onClick={openNew} className="btn-primary flex items-center gap-2">
           <HiOutlinePlus size={16} /> Nuevo producto
         </button>
@@ -561,6 +563,18 @@ const ProductsAdmin = () => {
           )}
         </div>
         <select
+          value={filterLinea}
+          onChange={(e) => {
+            setFilterLinea(e.target.value);
+            setPage(1);
+          }}
+          className="input-field w-auto"
+        >
+          <option value="">Todas las líneas</option>
+          <option value="insumo">Insumos</option>
+          <option value="producto">Productos</option>
+        </select>
+        <select
           value={filterCat}
           onChange={(e) => {
             setFilterCat(e.target.value);
@@ -571,16 +585,17 @@ const ProductsAdmin = () => {
           <option value="">Todas las categorías</option>
           {categories.map((c) => (
             <option key={c._id} value={c._id}>
-              {c.nombre}
+              {c.nombre} · {c.linea === 'producto' ? 'Producto' : 'Insumo'}
             </option>
           ))}
         </select>
-        {(search || filterCat) && (
+        {(search || filterCat || filterLinea) && (
           <button
             type="button"
             onClick={() => {
               setSearch('');
               setFilterCat('');
+              setFilterLinea('');
               setPage(1);
             }}
             className="btn-secondary text-sm"
@@ -690,7 +705,7 @@ const ProductsAdmin = () => {
                 <option value="">Sin categoría</option>
                 {categories.map((c) => (
                   <option key={c._id} value={c._id}>
-                    {c.nombre}
+                    {c.nombre} · {c.linea === 'producto' ? 'Producto' : 'Insumo'}
                   </option>
                 ))}
               </select>

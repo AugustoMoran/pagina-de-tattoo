@@ -38,7 +38,7 @@ const Dashboard = () => {
         <StatCard icon={HiOutlineCalendar} label="Turnos pendientes" value={apptsData?.total ?? '—'} to="/admin/turnos" />
         <StatCard icon={HiOutlineClipboardList} label="Pedidos" value={ordersData?.total ?? '—'} to="/admin/ordenes" />
         <StatCard icon={HiOutlineCurrencyDollar} label="Ingresos aprobados" value={formatCurrency(totalRevenue)} to="/admin/ordenes" />
-        <StatCard icon={HiOutlineCube} label="Insumos" value={productsData?.total ?? '—'} to="/admin/productos" />
+        <StatCard icon={HiOutlineCube} label="Catálogo" value={productsData?.total ?? '—'} to="/admin/productos" />
         <StatCard
           icon={HiOutlineShoppingBag}
           label="Almacenamiento"
