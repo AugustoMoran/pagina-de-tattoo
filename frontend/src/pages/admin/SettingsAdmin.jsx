@@ -66,7 +66,7 @@ const SettingsAdmin = () => {
         </div>
         <div>
           <label className="text-sm font-medium mb-1 block">Dirección</label>
-          <input className="input-field" value={form.direccion} onChange={(e) => setForm({ ...form, direccion: e.target.value })} placeholder="La cargás cuando la tengas" />
+          <input className="input-field" value={form.direccion} onChange={(e) => setForm({ ...form, direccion: e.target.value })} placeholder="República Oriental del Uruguay 382, Morón" />
         </div>
         <div>
           <label className="text-sm font-medium mb-1 block">Mensaje WhatsApp de turno</label>

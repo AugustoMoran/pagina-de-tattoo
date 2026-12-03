@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useGetMyOrdersQuery } from '../services/ordersApi';
 import { formatCurrency } from '../utils/formatCurrency';
+import { deliveryShortLabel } from '../utils/studioContact';
 import { Link } from 'react-router-dom';
 
 const STATUS_LABELS = {
@@ -70,6 +71,9 @@ const OrderHistory = () => {
                   <span className={`badge text-xs ${envio.color}`}>{envio.label}</span>
                   <span className={`badge text-xs ${pago.color}`}>Pago: {pago.label}</span>
                   <span className="badge bg-white/5 text-ink-soft text-xs capitalize">{order.metodoPago}</span>
+                  {deliveryShortLabel(order.tipoEntrega) && (
+                    <span className="badge bg-primary-400/15 text-primary-300 text-xs">{deliveryShortLabel(order.tipoEntrega)}</span>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2 text-xs text-ink-soft">

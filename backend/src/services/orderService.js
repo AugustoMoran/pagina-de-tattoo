@@ -1,4 +1,5 @@
 const Order = require('../models/Order');
+const StudioSettings = require('../models/StudioSettings');
 const Product = require('../models/Product');
 const Coupon = require('../models/Coupon');
 const generateOrderCode = require('../utils/generateOrderCode');
@@ -9,7 +10,7 @@ const {
   sendShippingCodeEmail,
 } = require('../utils/sendNotifications');
 
-const createOrder = async ({ userId, guestData, items, cuponCodigo, metodoPago }) => {
+const createOrder = async ({ userId, guestData, items, cuponCodigo, metodoPago, tipoEntrega }) => {
   // Validate and build items
   let subtotal = 0;
   const orderItems = [];
@@ -58,6 +59,24 @@ const createOrder = async ({ userId, guestData, items, cuponCodigo, metodoPago }
     await coupon.save();
   }
 
+  let pagoTransferencia;
+  if (metodoPago === 'transferencia') {
+    const settings = await StudioSettings.getSettings();
+    const alias = settings?.transferenciaAlias?.trim();
+    if (!settings?.transferenciaActiva || !alias) {
+      throw Object.assign(new Error('El pago por transferencia no está disponible.'), { statusCode: 400 });
+    }
+    const porcentaje = Math.min(100, Math.max(0, Number(settings.transferenciaDescuento) || 0));
+    const base = Math.max(0, subtotal - descuento);
+    descuento += Math.round(base * (porcentaje / 100));
+    pagoTransferencia = {
+      alias,
+      titular: settings.transferenciaTitular?.trim() || '',
+      cbu: settings.transferenciaCbu?.trim() || '',
+      porcentaje,
+    };
+  }
+
   const total = Math.max(0, subtotal - descuento);
 
   // Generate unique code
@@ -78,7 +97,9 @@ const createOrder = async ({ userId, guestData, items, cuponCodigo, metodoPago }
     descuento,
     total,
     cupon: cuponCodigo ? cuponCodigo.toUpperCase() : null,
+    ...(pagoTransferencia ? { pagoTransferencia } : {}),
     metodoPago: metodoPago || 'pendiente',
+    tipoEntrega: tipoEntrega === 'envio' ? 'envio' : 'retiro',
     estadoPago: 'pendiente',      // Always start as pending; webhook (MP) or admin (WhatsApp) approves
     estadoEnvio: 'pendiente',     // Always start as pending until admin dispatches
     stockDeducido: false,
@@ -90,8 +111,8 @@ const createOrder = async ({ userId, guestData, items, cuponCodigo, metodoPago }
 
   // Send notifications
   // For Mercado Pago: email will be sent from the webhook when payment is approved
-  // For WhatsApp: NO notifications are sent from here
-  if (metodoPago === 'whatsapp') {
+  // Mercado Pago: the email goes out from the webhook once the payment is approved.
+  if (metodoPago === 'whatsapp' || metodoPago === 'transferencia') {
     // Get email from user or guest data
     let emailRecipient = null;
     if (userId) {

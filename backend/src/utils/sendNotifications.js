@@ -1,4 +1,36 @@
 const transporter = require('../config/mailer');
+const StudioSettings = require('../models/StudioSettings');
+const { DEFAULT_STUDIO_ADDRESS, deliveryNote } = require('./studioContact');
+
+const esc = (value) => String(value || '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;');
+
+const transferHtml = (order) => {
+  const pago = order.pagoTransferencia;
+  if (order.metodoPago !== 'transferencia' || !pago?.alias) return '';
+  return `
+    <p><strong>Transferencia pendiente de comprobante</strong></p>
+    <p>Alias: <strong>${esc(pago.alias)}</strong></p>
+    ${pago.titular ? `<p>Titular: ${esc(pago.titular)}</p>` : ''}
+    ${pago.cbu ? `<p>CBU/CVU: ${esc(pago.cbu)}</p>` : ''}
+    ${pago.porcentaje ? `<p>Descuento aplicado: ${esc(pago.porcentaje)}%</p>` : ''}
+    <p>El pago queda pendiente hasta que envíes el comprobante por WhatsApp.</p>
+  `;
+};
+
+const deliveryLineFor = async (order) => {
+  if (order.tipoEntrega !== 'retiro' && order.tipoEntrega !== 'envio') return '';
+  let address = DEFAULT_STUDIO_ADDRESS;
+  try {
+    const settings = await StudioSettings.getSettings();
+    if (settings?.direccion?.trim()) address = settings.direccion.trim();
+  } catch (_) {
+    /* usa la dirección por defecto */
+  }
+  return deliveryNote(order.tipoEntrega, address);
+};
 
 const formatOrderItems = (items) => {
   return items
@@ -22,11 +54,14 @@ const sendOrderConfirmationToUser = async (email, order) => {
     'rechazado': '❌ Pago rechazado',
     'reembolsado': '💰 Reembolsado'
   }[order.estadoPago] || order.estadoPago;
+  const entrega = await deliveryLineFor(order);
   
   await transporter.sendMail({
     from: `"Tienda Online" <${process.env.EMAIL_FROM}>`,
     to: email,
-    subject: `✅ Confirmación de pedido #${order.codigo}`,
+    subject: order.metodoPago === 'transferencia'
+      ? `Pedido #${order.codigo} — transferencia pendiente`
+      : `✅ Confirmación de pedido #${order.codigo}`,
     html: `
       <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto">
         <h2 style="color:#2563eb">¡Gracias por tu compra, ${userName}!</h2>
@@ -36,6 +71,8 @@ const sendOrderConfirmationToUser = async (email, order) => {
         <p><strong>Total: $${order.total.toFixed(2)}</strong></p>
         <p>Estado de pago: <strong>${estadoPagoLabel}</strong></p>
         <p>Método de pago: <strong>${order.metodoPago}</strong></p>
+        ${transferHtml(order)}
+        ${entrega ? `<p><strong>Entrega:</strong> ${entrega}</p>` : ''}
         <p style="color:#64748b;font-size:12px;margin-top:20px">Guardá este código para rastrear tu pedido.</p>
       </div>
     `,
@@ -49,7 +86,8 @@ const sendOrderNotificationToAdmin = async (order) => {
     : `${order.guestData.nombre} ${order.guestData.apellido}`;
   const recipientEmail = order.usuario ? order.usuario.email : order.guestData.email;
   const recipientPhone = order.usuario ? order.usuario.telefono : order.guestData.telefono;
-  const recipientAddress = order.usuario ? order.usuario.direccion : order.guestData.direccion;
+  const recipientAddress = order.usuario ? order.usuario.direccion : order.guestData?.direccion;
+  const entrega = await deliveryLineFor(order);
 
   await transporter.sendMail({
     from: `"Sistema Tienda" <${process.env.EMAIL_FROM}>`,
@@ -62,8 +100,10 @@ const sendOrderNotificationToAdmin = async (order) => {
         <p><strong>Cliente:</strong> ${recipientName}</p>
         <p><strong>Email:</strong> ${recipientEmail}</p>
         <p><strong>Teléfono:</strong> ${recipientPhone || 'No proporcionado'}</p>
-        <p><strong>Dirección:</strong> ${recipientAddress || 'No proporcionada'}</p>
+        ${recipientAddress ? `<p><strong>Dirección del cliente:</strong> ${recipientAddress}</p>` : ''}
+        ${entrega ? `<p><strong>Entrega:</strong> ${entrega}</p>` : ''}
         <p><strong>Pago:</strong> ${order.metodoPago} - ${order.estadoPago}</p>
+        ${transferHtml(order)}
         <h3>Productos:</h3>
         <pre style="background:#f1f5f9;padding:12px;border-radius:8px">${itemsText}</pre>
         <p><strong>Total: $${order.total.toFixed(2)}</strong></p>

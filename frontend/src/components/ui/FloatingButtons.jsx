@@ -1,10 +1,11 @@
 import React from 'react';
 import { FaWhatsapp, FaInstagram } from 'react-icons/fa';
 import ChatWidget from './ChatWidget';
+import { DEFAULT_WHATSAPP_NUMBER, whatsappUrl } from '../../utils/studioContact';
 
 const FloatingButtons = () => {
-  const waNumber = import.meta.env.VITE_WHATSAPP_NUMBER || '5491100000000';
-  const instagramUrl = import.meta.env.VITE_INSTAGRAM_URL || 'https://instagram.com/tutienda';
+  const waNumber = import.meta.env.VITE_WHATSAPP_NUMBER || DEFAULT_WHATSAPP_NUMBER;
+  const instagramUrl = import.meta.env.VITE_INSTAGRAM_URL || 'https://instagram.com/mdfk.tattoo';
 
   return (
     <div className="fixed bottom-6 right-4 z-50 flex flex-col gap-2.5">
@@ -22,7 +23,7 @@ const FloatingButtons = () => {
 
       {/* WhatsApp */}
       <a
-        href={`https://wa.me/${waNumber}`}
+        href={whatsappUrl('', waNumber)}
         target="_blank"
         rel="noopener noreferrer"
         className="w-11 h-11 bg-green-500 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-110 active:scale-95 hover:bg-green-400"

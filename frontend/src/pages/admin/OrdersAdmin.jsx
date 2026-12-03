@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import AdminLayout from '../../components/admin/AdminLayout';
 import { useGetAllOrdersQuery, useUpdateOrderMutation, useFinalizeOrderMutation, useDeleteOrderMutation } from '../../services/ordersApi';
 import { formatCurrency } from '../../utils/formatCurrency';
+import { deliveryNote, deliveryShortLabel } from '../../utils/studioContact';
 import toast from 'react-hot-toast';
 import { HiOutlineCheckCircle, HiOutlineTrash, HiOutlineChevronDown, HiOutlineChevronUp } from 'react-icons/hi';
 
@@ -12,7 +13,15 @@ const PAGO_OPTIONS = ['pendiente', 'aprobado', 'rechazado', 'reembolsado'];
 const METODO_BADGE = {
   mercadopago: 'bg-primary-400/15 text-primary-300',
   whatsapp: 'bg-[#25D366]/15 text-[#3DDC78]',
+  transferencia: 'bg-amber-500/15 text-amber-300',
   pendiente: 'bg-white/5 text-ink-soft',
+};
+
+const METODO_LABEL = {
+  mercadopago: 'Mercado Pago',
+  whatsapp: 'WhatsApp',
+  transferencia: 'Transferencia',
+  pendiente: 'Pendiente',
 };
 
 const OrdersAdmin = () => {
@@ -106,6 +115,7 @@ const OrdersAdmin = () => {
               <th className="px-4 py-3 font-medium">Cliente</th>
               <th className="px-4 py-3 font-medium">Total</th>
               <th className="px-4 py-3 font-medium">Método</th>
+              <th className="px-4 py-3 font-medium">Entrega</th>
               <th className="px-4 py-3 font-medium">Pago</th>
               <th className="px-4 py-3 font-medium">Envío</th>
               <th className="px-4 py-3 font-medium">Fecha</th>
@@ -115,7 +125,7 @@ const OrdersAdmin = () => {
           <tbody>
             {isLoading ? (
               Array.from({ length: 5 }).map((_, i) => (
-                <tr key={i}><td colSpan={8} className="px-4 py-4"><div className="h-4 bg-white/5 rounded animate-pulse" /></td></tr>
+                <tr key={i}><td colSpan={9} className="px-4 py-4"><div className="h-4 bg-white/5 rounded animate-pulse" /></td></tr>
               ))
             ) : (data?.orders || []).map((order) => (
               <React.Fragment key={order._id}>
@@ -135,8 +145,17 @@ const OrdersAdmin = () => {
                 <td className="px-4 py-3 font-medium text-ink">{formatCurrency(order.total)}</td>
                 <td className="px-4 py-3">
                   <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${METODO_BADGE[order.metodoPago] || METODO_BADGE.pendiente}`}>
-                    {order.metodoPago}
+                    {METODO_LABEL[order.metodoPago] || order.metodoPago}
                   </span>
+                </td>
+                <td className="px-4 py-3">
+                  {deliveryShortLabel(order.tipoEntrega) ? (
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${order.tipoEntrega === 'envio' ? 'bg-white/10 text-ink' : 'bg-primary-400/15 text-primary-300'}`}>
+                      {deliveryShortLabel(order.tipoEntrega)}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-ink-soft">—</span>
+                  )}
                 </td>
                 <td className="px-4 py-3">
                   <select
@@ -187,9 +206,20 @@ const OrdersAdmin = () => {
               </tr>
               {expandedOrderId === order._id && (
                 <tr className="bg-pearl border-b border-surface-border">
-                  <td colSpan={8} className="px-4 py-4">
+                  <td colSpan={9} className="px-4 py-4">
                     <div className="bg-surface rounded-lg p-4 border border-surface-border">
                       <h4 className="font-semibold text-sm text-ink mb-3">Detalles del pedido</h4>
+                      {order.tipoEntrega && (
+                        <p className="text-xs text-ink-soft mb-3">{deliveryNote(order.tipoEntrega)}</p>
+                      )}
+                      {order.pagoTransferencia?.alias && (
+                        <p className="text-xs text-ink-soft mb-3">
+                          Transferencia pendiente de comprobante · Alias {order.pagoTransferencia.alias}
+                          {order.pagoTransferencia.titular ? ` · ${order.pagoTransferencia.titular}` : ''}
+                          {order.pagoTransferencia.cbu ? ` · CBU ${order.pagoTransferencia.cbu}` : ''}
+                          {order.pagoTransferencia.porcentaje ? ` · ${order.pagoTransferencia.porcentaje}% off` : ''}
+                        </p>
+                      )}
                       <div className="overflow-x-auto">
                         <table className="w-full text-xs">
                           <thead>

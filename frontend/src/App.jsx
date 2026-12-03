@@ -38,6 +38,7 @@ const PortfolioAdmin = lazy(() => import('./pages/admin/PortfolioAdmin'));
 const AppointmentsAdmin = lazy(() => import('./pages/admin/AppointmentsAdmin'));
 const AgendaAdmin = lazy(() => import('./pages/admin/AgendaAdmin'));
 const SettingsAdmin = lazy(() => import('./pages/admin/SettingsAdmin'));
+const TransferAdmin = lazy(() => import('./pages/admin/TransferAdmin'));
 const HomeHeroAdmin = lazy(() => import('./pages/admin/HomeHeroAdmin'));
 
 const ProtectedRoute = ({ children }) => {
@@ -101,6 +102,7 @@ const App = () => (
       <Route path="/admin/productos" element={<AdminRoute><ProductsAdmin /></AdminRoute>} />
       <Route path="/admin/categorias" element={<AdminRoute><CategoriesAdmin /></AdminRoute>} />
       <Route path="/admin/ordenes" element={<AdminRoute><OrdersAdmin /></AdminRoute>} />
+      <Route path="/admin/transferencias" element={<AdminRoute><TransferAdmin /></AdminRoute>} />
       <Route path="/admin/despacho" element={<AdminRoute><DeliveryAdmin /></AdminRoute>} />
       <Route path="/admin/cupones" element={<AdminRoute><CouponsAdmin /></AdminRoute>} />
       <Route path="/admin/cloudinary" element={<AdminRoute><CloudinaryAdmin /></AdminRoute>} />

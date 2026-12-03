@@ -12,6 +12,7 @@ const Product = require('../models/Product');
 const Artist = require('../models/Artist');
 const PortfolioItem = require('../models/PortfolioItem');
 const StudioSettings = require('../models/StudioSettings');
+const { DEFAULT_STUDIO_ADDRESS, buildWhatsAppUrl } = require('../utils/studioContact');
 const { fuzzyMatch } = require('../../ai-ecommerce-engine/utils/fuzzyMatch');
 const gemini = require('../../ai-ecommerce-engine/providers/gemini');
 const {
@@ -183,7 +184,12 @@ async function buildStudioContext() {
 ESTUDIO: ${settings.nombreEstudio || 'MDFK Tattoo'}
 INSTAGRAM: ${settings.instagram || 'https://instagram.com/mdfk.tattoo'}
 WHATSAPP: ${settings.whatsappNumero || process.env.WHATSAPP_NUMBER || '5491137764237'}
-DIRECCIÓN: ${settings.direccion || 'consultar por WhatsApp'}
+DIRECCIÓN: ${settings.direccion || DEFAULT_STUDIO_ADDRESS}
+RETIRO EN LOCAL: sin costo, en esa dirección. El horario se coordina por WhatsApp después del pago.
+ENVÍO DE INSUMOS: se coordina con el vendedor luego de realizar el pago. El envío se cotiza aparte y no está incluido en el total del checkout.
+${settings.transferenciaActiva && settings.transferenciaAlias
+  ? `TRANSFERENCIA: activa. Alias ${settings.transferenciaAlias}${settings.transferenciaTitular ? `, titular ${settings.transferenciaTitular}` : ''}${settings.transferenciaCbu ? `, CBU ${settings.transferenciaCbu}` : ''}. Descuento ${Number(settings.transferenciaDescuento) || 0}% sobre los productos. El cliente transfiere el total y envía el comprobante por WhatsApp. El pedido queda pendiente hasta que el estudio lo verifique.`
+  : 'TRANSFERENCIA: no está habilitada.'}
 SEÑA TURNO: $${settings.montoSenia ?? 10000} (Mercado Pago o WhatsApp; queda pendiente de confirmación del admin)
 
 SERVICIOS:
@@ -268,12 +274,12 @@ function linksToActions(links, settings) {
     whatsapp: {
       type: 'link',
       label: 'WhatsApp',
-      href: `https://wa.me/${wa}?text=${encodeURIComponent('Hola! Quiero consultar con MDFK Tattoo.')}`,
+      href: buildWhatsAppUrl(wa, 'Quiero consultar con MDFK Tattoo.'),
     },
     contacto: {
       type: 'link',
       label: 'WhatsApp',
-      href: `https://wa.me/${wa}?text=${encodeURIComponent('Hola! Quiero hablar con alguien del estudio.')}`,
+      href: buildWhatsAppUrl(wa, 'Quiero hablar con alguien del estudio.'),
     },
   };
   const actions = [];
@@ -292,7 +298,7 @@ function linksToActions(links, settings) {
 function heuristicFallback(msg, settings) {
   const n = sa(msg);
   const wa = settings?.whatsappNumero || process.env.WHATSAPP_NUMBER || '5491137764237';
-  const waLink = `https://wa.me/${wa}?text=${encodeURIComponent('Hola! Quiero consultar con MDFK Tattoo.')}`;
+  const waLink = buildWhatsAppUrl(wa, 'Quiero consultar con MDFK Tattoo.');
 
   if (/\b(hablar|alguien|persona|humano|asesor|consultar|whatsapp|llamar)\b/i.test(n)) {
     return {
@@ -427,7 +433,7 @@ async function handleChat(req, res) {
         {
           type: 'link',
           label: 'WhatsApp',
-          href: `https://wa.me/${process.env.WHATSAPP_NUMBER || '5491137764237'}`,
+          href: buildWhatsAppUrl(process.env.WHATSAPP_NUMBER, 'Quiero hacer una consulta.'),
         },
       ],
     });

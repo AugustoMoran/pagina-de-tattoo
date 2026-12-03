@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { FaWhatsapp } from 'react-icons/fa';
 import { HiX, HiSparkles } from 'react-icons/hi';
 import { useGetPopupConfigQuery } from '../../services/popupApi';
+import { DEFAULT_WHATSAPP_NUMBER, whatsappUrl } from '../../utils/studioContact';
 
 // Imagen default: shopping premium (Unsplash, libre de derechos)
 const DEFAULT_IMAGE =
@@ -12,7 +13,7 @@ const DEFAULTS = {
   descripcion:
     'Hablá con nosotros por WhatsApp y te ayudamos a encontrar exactamente lo que necesitás.',
   ctaTexto: 'Hablar por WhatsApp',
-  whatsappNumero: '5491100000000',
+  whatsappNumero: DEFAULT_WHATSAPP_NUMBER,
   mensajePrellenado:
     'Hola, estuve viendo la página y me gustaría recibir atención personalizada.',
   imagen: DEFAULT_IMAGE,
@@ -67,9 +68,7 @@ const WhatsAppPopup = () => {
     }, 350);
   };
 
-  const waUrl = `https://wa.me/${cfg.whatsappNumero}?text=${encodeURIComponent(
-    cfg.mensajePrellenado
-  )}`;
+  const waUrl = whatsappUrl(cfg.mensajePrellenado, cfg.whatsappNumero);
 
   if (!visible) return null;
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useGetProductQuery, useGetRelatedProductsQuery } from '../services/productsApi';
+import { useGetSettingsQuery } from '../services/studioApi';
 import { useToggleFavoriteMutation, useGetMeQuery } from '../services/authApi';
 import { formatCurrency } from '../utils/formatCurrency';
 import useCart from '../hooks/useCart';
@@ -8,7 +9,7 @@ import { useSelector } from 'react-redux';
 import { selectCurrentUser } from '../features/auth/authSlice';
 import ProductCard from '../components/products/ProductCard';
 import { HiOutlineHeart, HiHeart, HiOutlineShoppingCart, HiChevronLeft, HiOutlineFilm, HiChevronRight } from 'react-icons/hi';
-import { FaWhatsapp, FaCreditCard } from 'react-icons/fa';
+import { FaWhatsapp, FaCreditCard, FaUniversity } from 'react-icons/fa';
 import { generateWhatsAppLink } from '../utils/generateWhatsAppLink';
 import { productCover, variantDescription, catalogBase } from '../utils/productMedia';
 import SEO from '../components/common/SEO';
@@ -20,6 +21,7 @@ const ProductDetail = () => {
   const { addToCart } = useCart();
   const user = useSelector(selectCurrentUser);
   const { data: product, isLoading, error } = useGetProductQuery(id);
+  const { data: settings } = useGetSettingsQuery();
   const { data: related = [] } = useGetRelatedProductsQuery(id, { skip: !product });
   const { data: me } = useGetMeQuery(undefined, { skip: !user });
   const [toggleFavorite] = useToggleFavoriteMutation();
@@ -138,6 +140,12 @@ const ProductDetail = () => {
     navigate('/checkout');
   };
 
+  const handleBuyWithTransfer = () => {
+    if (!guardVariants()) return;
+    addToCart(product, qty, selectedTalla, selectedColor, selectedMedida);
+    navigate('/checkout?metodo=transferencia');
+  };
+
   if (isLoading) {
     return (
       <div className="page-wrap py-12">
@@ -166,6 +174,10 @@ const ProductDetail = () => {
   const isFavorite = me?.favoritos?.includes(product._id);
   const displayPrice = product.precioOferta || product.precio;
   const hasDiscount = product.precioOferta && product.precioOferta < product.precio;
+  const transferEnabled = Boolean(settings?.transferenciaActiva && settings?.transferenciaAlias?.trim());
+  const transferPct = transferEnabled
+    ? Math.min(100, Math.max(0, Number(settings.transferenciaDescuento) || 0))
+    : 0;
 
   const waLink = generateWhatsAppLink(
     [{ producto: product, cantidad: qty, talla: selectedTalla, medida: selectedMedida, color: selectedColor }],
@@ -315,6 +327,11 @@ const ProductDetail = () => {
               </>
             )}
           </div>
+          {transferEnabled && transferPct > 0 && (
+            <p className="text-sm text-amber-300 -mt-2 mb-4">
+              {formatCurrency(Math.round(displayPrice * (1 - transferPct / 100)))} por transferencia ({transferPct}% off)
+            </p>
+          )}
 
           <p className="text-ink-soft leading-relaxed mb-6">{product.descripcion}</p>
 
@@ -450,6 +467,19 @@ const ProductDetail = () => {
                   <span className="text-sm">WhatsApp</span>
                 </button>
               </div>
+              {transferEnabled && (
+                <button
+                  type="button"
+                  onClick={handleBuyWithTransfer}
+                  disabled={!variantsReady()}
+                  className="w-full flex items-center justify-center gap-2 border border-amber-500/50 text-amber-200 font-bold px-4 py-3 rounded-lg transition-all hover:bg-amber-500/10 disabled:opacity-40"
+                >
+                  <FaUniversity size={16} />
+                  <span className="text-sm">
+                    Pagar por transferencia{transferPct > 0 ? ` · ${transferPct}% off` : ''}
+                  </span>
+                </button>
+              )}
             </div>
           )}
         </div>

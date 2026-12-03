@@ -5,13 +5,14 @@ import { useUploadImageMutation } from '../../services/cartApi';
 import toast from 'react-hot-toast';
 import { HiOutlinePhotograph, HiOutlineSave, HiOutlineRefresh, HiOutlineFilm, HiX } from 'react-icons/hi';
 import { FaWhatsapp } from 'react-icons/fa';
+import { DEFAULT_WHATSAPP_NUMBER, resolveWhatsAppNumber, whatsappUrl } from '../../utils/studioContact';
 
 const DEFAULTS = {
   activo: true,
   titulo: '¿Buscás atención personalizada?',
   descripcion: 'Hablá con nosotros por WhatsApp y te ayudamos a encontrar exactamente lo que necesitás.',
   ctaTexto: 'Hablar por WhatsApp',
-  whatsappNumero: '5491100000000',
+  whatsappNumero: DEFAULT_WHATSAPP_NUMBER,
   mensajePrellenado: 'Hola, estuve viendo la página y me gustaría recibir atención personalizada.',
   imagen: '',
   imagenPublicId: '',
@@ -36,7 +37,7 @@ const PopupAdmin = () => {
         titulo: config.titulo || '',
         descripcion: config.descripcion || '',
         ctaTexto: config.ctaTexto || '',
-        whatsappNumero: config.whatsappNumero || '',
+        whatsappNumero: resolveWhatsAppNumber(config.whatsappNumero),
         mensajePrellenado: config.mensajePrellenado || '',
         imagen: config.imagen || '',
         imagenPublicId: config.imagenPublicId || '',
@@ -101,9 +102,7 @@ const PopupAdmin = () => {
     }
   };
 
-  const waPreview = `https://wa.me/${form.whatsappNumero || '5491100000000'}?text=${encodeURIComponent(
-    form.mensajePrellenado || ''
-  )}`;
+  const waPreview = whatsappUrl(form.mensajePrellenado || '', form.whatsappNumero || DEFAULT_WHATSAPP_NUMBER);
 
   if (isLoading) {
     return (

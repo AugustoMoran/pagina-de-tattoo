@@ -1,12 +1,19 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaInstagram, FaWhatsapp } from 'react-icons/fa';
+import { HiOutlineLocationMarker } from 'react-icons/hi';
 import Logo from '../common/Logo';
+import { useGetSettingsQuery } from '../../services/studioApi';
+import { mapsUrlFor, studioAddress, whatsappUrl, DEFAULT_WHATSAPP_NUMBER } from '../../utils/studioContact';
 
 const Footer = () => {
-  const waNumber = import.meta.env.VITE_WHATSAPP_NUMBER || '5491137764237';
-  const instagramUrl = import.meta.env.VITE_INSTAGRAM_URL || 'https://instagram.com/mdfk.tattoo';
-  const storeName = import.meta.env.VITE_STORE_NAME || 'MDFK Tattoo';
+  const { data: settings } = useGetSettingsQuery();
+  const waNumber = import.meta.env.VITE_WHATSAPP_NUMBER || settings?.whatsappNumero || DEFAULT_WHATSAPP_NUMBER;
+  const instagramUrl = settings?.instagram || import.meta.env.VITE_INSTAGRAM_URL || 'https://instagram.com/mdfk.tattoo';
+  const storeName = settings?.nombreEstudio || import.meta.env.VITE_STORE_NAME || 'MDFK Tattoo';
+  const address = studioAddress(settings);
+  const mapsUrl = mapsUrlFor(address);
+  const waHref = whatsappUrl('', waNumber);
 
   return (
     <footer className="bg-pearl border-t border-surface-border text-ink-soft mt-24">
@@ -26,7 +33,7 @@ const Footer = () => {
             </p>
             <div className="flex gap-3">
               <a
-                href={`https://wa.me/${waNumber}`}
+                href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-lg border border-surface-border flex items-center justify-center text-ink hover:border-[#25D366] hover:text-[#25D366] transition-all"
@@ -61,7 +68,21 @@ const Footer = () => {
             <h3 className="font-display font-semibold text-ink mb-4 text-sm uppercase tracking-wider">Contacto</h3>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <a href={`https://wa.me/${waNumber}`} target="_blank" rel="noopener noreferrer" className="hover:text-primary-400 transition-colors">
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-primary-400 transition-colors inline-flex items-start gap-2"
+                >
+                  <HiOutlineLocationMarker className="mt-0.5 flex-shrink-0" size={16} />
+                  <span>
+                    {address}
+                    <span className="block text-xs text-primary-400/90">Cómo llegar</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href={waHref} target="_blank" rel="noopener noreferrer" className="hover:text-primary-400 transition-colors">
                   WhatsApp
                 </a>
               </li>

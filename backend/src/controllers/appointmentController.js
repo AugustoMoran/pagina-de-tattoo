@@ -4,6 +4,7 @@ const Product = require('../models/Product');
 const StudioSettings = require('../models/StudioSettings');
 const mercadopagoService = require('../services/mercadopagoService');
 const { deductAppointmentStock, restoreAppointmentStock } = require('../services/appointmentStock');
+const { buildWhatsAppUrl } = require('../utils/studioContact');
 
 const money = (n) => Number(n || 0).toLocaleString('es-AR');
 
@@ -194,7 +195,7 @@ const createAppointment = async (req, res, next) => {
     });
     const msg = buildWhatsAppMessage(settings, appointment, fechaStr, nombreCliente, telefonoCliente);
 
-    const whatsappUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+    const whatsappUrl = buildWhatsAppUrl(waNumber, msg);
 
     res.status(201).json({
       appointment,

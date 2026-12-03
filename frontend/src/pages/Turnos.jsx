@@ -10,6 +10,7 @@ import { useGetProductsQuery } from '../services/productsApi';
 import useAuth from '../hooks/useAuth';
 import SEO from '../components/common/SEO';
 import { formatCurrency } from '../utils/formatCurrency';
+import { mapsUrlFor, studioAddress } from '../utils/studioContact';
 import { FaWhatsapp, FaCreditCard } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 
@@ -154,8 +155,20 @@ const Turnos = () => {
         <p className="text-ink-soft text-sm mb-2">
           Código <span className="text-primary-400 font-semibold">{result.appointment?.codigo}</span>
         </p>
-        <p className="text-ink-soft text-sm mb-8">
+        <p className="text-ink-soft text-sm mb-3">
           Quedó pendiente de confirmación. Ya te abrimos WhatsApp para coordinar los detalles con el estudio.
+        </p>
+        <p className="text-sm text-ink-soft mb-8">
+          Nos encontrás en{' '}
+          <a
+            href={mapsUrlFor(studioAddress(settings))}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary-400 font-medium hover:underline"
+          >
+            {studioAddress(settings)}
+          </a>
+          .
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <a href={result.whatsappUrl} target="_blank" rel="noreferrer" className="btn-primary inline-flex items-center justify-center gap-2">
@@ -186,6 +199,18 @@ const Turnos = () => {
             {formatCurrency(settings?.montoSenia ?? 0)}
           </span>
           . Si sumás insumos, se cobran junto con la seña. El estudio confirma el turno y los detalles.
+        </p>
+        <p className="text-sm text-ink-soft mt-3">
+          El estudio está en{' '}
+          <a
+            href={mapsUrlFor(studioAddress(settings))}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary-400 font-medium hover:underline"
+          >
+            {studioAddress(settings)}
+          </a>
+          .
         </p>
       </div>
 
